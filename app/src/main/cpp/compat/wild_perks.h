@@ -23,7 +23,8 @@
 #define PERK_WIND     8
 #define PERK_OWL      9
 #define PERK_MAPPER  10
-#define PERK_COUNT    11
+#define PERK_BOUNTY  11
+#define PERK_COUNT    12
 
 /* Non-zero when the character has perk `p` (and the feature is on). */
 int  wild_perk(int p);
@@ -46,5 +47,8 @@ long wild_perks_price(long price);
 
 /* Trading post: what an item fetches with Haggler (10% more). */
 long wild_perks_sell(long value);
+
+/* Bounty board: what poster gold `gold` pays with Bounty Hunter (50% more). */
+int  wild_perks_bounty(int gold);
 
 #endif

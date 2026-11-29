@@ -31,11 +31,18 @@
 #include "../shared_state.h"
 #include "wild.h"
 #include "wild_bounty.h"
+#include "wild_perks.h"
 
 /* Turns an unclaimed poster stays up before the crier replaces it. */
 #define BOUNTY_EXPIRE 2500
 
 extern UlarnShared *ularn_shared;
+
+/* What the poster pays: the gold on it, plus Bounty Hunter's share. */
+static int reward(void)
+{
+  return wild_perks_bounty(wild_extra[WX_BOUNTY_GOLD]);
+}
 
 /* The side panel's BOUNTY section (shared_state.h: bounty_info). Runs on
  * every map repaint (wild_paint() clears the fields first, so with the
@@ -49,7 +56,7 @@ static void bounty_publish(void)
   memset(s->bounty_info, 0, sizeof s->bounty_info);
   if (m <= 0 || m >= MONST_COUNT) return;
   s->bounty_info[0] = m;
-  s->bounty_info[1] = wild_extra[WX_BOUNTY_GOLD];
+  s->bounty_info[1] = reward();
   s->bounty_info[2] = wild_extra[WX_BOUNTY_CLAIMED] ? 1 : 0;
   /* taken down at the first town visit after this turn (the app counts
    * down with game_time); a genocided species' poster at the next one */
@@ -100,7 +107,7 @@ static void post_bounty(void)
   wild_extra[WX_BOUNTY_CLAIMED] = 0;
   wild_extra[WX_BOUNTY_POSTED] = (int) gtime;
   Printf("\nThe town crier nails up a poster: WANTED, one %s. Reward: %d gold.",
-         monster[m].name, wild_extra[WX_BOUNTY_GOLD]);
+         monster[m].name, reward());
 }
 
 static void town_visit(void)
@@ -109,9 +116,10 @@ static void town_visit(void)
 
   if (m != 0 && wild_extra[WX_BOUNTY_CLAIMED])
   {
-    c[GOLD] += wild_extra[WX_BOUNTY_GOLD];
+    c[GOLD] += reward();
     Printf("\nThe town crier counts out your bounty: %d gold for the %s.",
-           wild_extra[WX_BOUNTY_GOLD], monster[m].name);
+           reward(), monster[m].name);
+    UpdateStatus();   /* or the Gold on the status line stays stale */
     clear_bounty();
   }
   else if (m != 0 && ((monster[m].flags & FL_GENOCIDED) != 0 ||
@@ -123,7 +131,7 @@ static void town_visit(void)
   else if (m != 0)
   {
     Printf("\nStill WANTED: one %s. Reward: %d gold.", monster[m].name,
-           wild_extra[WX_BOUNTY_GOLD]);
+           reward());
     return;
   }
 
@@ -151,7 +159,7 @@ void wild_bounty_kill(int monst, int x, int y)
   if (monst == 0 || monst != wild_extra[WX_BOUNTY_MON] || wild_extra[WX_BOUNTY_CLAIMED]) return;
   wild_extra[WX_BOUNTY_CLAIMED] = 1;
   Printf("\nThat %s was WANTED! Collect %d gold from the town crier.",
-         monster[monst].name, wild_extra[WX_BOUNTY_GOLD]);
+         monster[monst].name, reward());
   if (level == 0) town_handled = 0;   /* killed in town: pay out next turn */
   bounty_publish();
 }
@@ -176,9 +184,9 @@ const char *wild_bounty_text(void)
   if (m <= 0 || m >= MONST_COUNT) return NULL;
   if (wild_extra[WX_BOUNTY_CLAIMED])
     snprintf(buf, sizeof buf, "%s: done! Collect %d gold in town.",
-             monster[m].name, wild_extra[WX_BOUNTY_GOLD]);
+             monster[m].name, reward());
   else
     snprintf(buf, sizeof buf, "WANTED: one %s. Reward: %d gold.",
-             monster[m].name, wild_extra[WX_BOUNTY_GOLD]);
+             monster[m].name, reward());
   return buf;
 }

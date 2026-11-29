@@ -50,7 +50,7 @@ static const char *perk_name[PERK_COUNT] =
 {
   "Magnet Hands", "Thick Skin", "Vampiric", "Bookworm", "Lucky",
   "Nimble", "Haggler", "Glass Cannon", "Second Wind", "Night Owl",
-  "Cartographer"
+  "Cartographer", "Bounty Hunter"
 };
 
 static const char *perk_desc[PERK_COUNT] =
@@ -65,7 +65,8 @@ static const char *perk_desc[PERK_COUNT] =
   "+4 weapon class, but -10% max HP",
   "once per dungeon level, a deadly blow leaves you at 1 HP",
   "+2 to all stats at night in town",
-  "the stairs of every level you enter go on your map"
+  "the stairs of every level you enter go on your map",
+  "town crier bounties pay 50% more"
 };
 
 /* Night Owl when there is no day/night (the weather feature is off). */
@@ -113,6 +114,11 @@ int wild_perks_lucky(void)
 long wild_perks_price(long price)
 {
   return wild_perk(PERK_HAGGLER) ? price - price / 10 : price;
+}
+
+int wild_perks_bounty(int gold)
+{
+  return wild_perk(PERK_BOUNTY) ? gold + gold / 2 : gold;
 }
 
 long wild_perks_sell(long value)
@@ -225,7 +231,9 @@ static int offer(void)
   int n = 0, k, j, r, ch;
 
   for (j = 0; j < PERK_COUNT; j++)
-    if (!(c[WILD_PERKS] & (1L << j))) avail[n++] = j;
+    if (!(c[WILD_PERKS] & (1L << j)) &&
+        !(j == PERK_BOUNTY && !wild_on(WILDF_BOUNTY)))   /* no board, no use */
+      avail[n++] = j;
 
   /* Every perk taken: all pending picks become max HP in one go (a jump
    * of many levels, e.g. wizard '_', should not print a line per level). */

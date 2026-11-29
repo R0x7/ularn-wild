@@ -9,6 +9,9 @@ depth (125 gold for a level-1 monster, 3,700 for the deepest kind).
   gold is paid the next time you are back in town, where a new poster goes up.
   Any kill of yours counts: a blow, a spell, your pet's bite or a scroll of
   annihilation.
+* **Bounty Hunter:** the level-up perk of that name makes every bounty pay
+  50% more (the poster, the side panel and the payout all show the higher
+  reward).
 * **Stuck?** A poster nobody answers is taken down after about 2,500 turns (or
   at once if you genocided the species) and replaced with a fresh one.
 * **See it:** the end of the `\` (known spells / scrolls / potions) list.
