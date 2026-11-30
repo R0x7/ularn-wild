@@ -1,21 +1,22 @@
 # Visible gear
 
-Your character is drawn with what they have equipped: the armor worn recolours
-the torso (nine looks, plate mail to elven chain), and the wielded weapon
-(twelve) and the shield sit in that character's own hands. Wielding something
-that is not a weapon shows nothing. It is always on; there is no setting.
+Your character is drawn with what they have equipped. The armor worn covers
+the body parts it protects (leather the torso, chain mail the arms too, plate
+down to the boots; nine looks in all), and the wielded weapon (twelve) and the
+shield sit in the character's hands. Wielding something that is not a weapon
+shows nothing. It is always on; there is no setting.
 
-The original 16 character sprites had a weapon, and some a shield, painted in.
-Those are taken out, so a character holding nothing has empty hands. The six
-characters that had a painted shield get that same shield back when they wear
-one.
+Every class is drawn as the same base body, one per sex: the original
+barbarian sprites, which stand square with the arms clear of the torso and the
+legs apart, with their painted sword taken out. The other original class
+sprites are no longer used for the player.
 
 ## How it is made
 
-`tools/tiles/gear.py` generates every tile (ids 448-831) from the original
-sprites; `build_sheet.py` runs it. Per character it holds what to erase, where
-the torso is and where the hands are; the weapons, the shield and the armor
-colours are defined once at the top. To preview all of it:
+`tools/tiles/gear.py` generates every tile (ids 448-495) from the two base
+sprites; `build_sheet.py` runs it. Per sprite it holds where the torso, arms,
+legs, boots and hands are; the weapons, the shield and the armor colours and
+coverage are defined once at the top. To preview all of it:
 `python3 tools/tiles/gear.py preview.png`.
 
 `wild.c: wild_gear_tile()` picks the body tile and publishes the two overlay

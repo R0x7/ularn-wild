@@ -88,7 +88,7 @@ def main():
     if errors:
         print("\n".join(errors))
         sys.exit(1)
-    tiles.update(gear_tiles(base))   # visible gear: generated, ids 448.. (gear.py)
+    tiles.update(gear_tiles(base))   # visible gear: generated, ids 448-495 (gear.py)
     top = max([RESERVED_MAX] + list(tiles))
     rows = (top // COLS) + 1
     sheet = Image.new("RGBA", (COLS * TILE, rows * TILE), (0, 0, 0, 0))

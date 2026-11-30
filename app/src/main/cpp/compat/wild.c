@@ -232,21 +232,21 @@ int wild_restore(FILE *fp)
 
 /* ---- display ---- */
 
-/* Visible gear: tools/tiles/gear.py makes, for each of the 16 characters
- * (ch = class * 2 + sex), a body tile per armour and overlay tiles with each
- * weapon and the shield in that character's hands. Returns the body tile and
- * publishes the overlays. Anything else that is wielded or worn shows nothing. */
-#define GEAR_BODY   448   /* + ch * 11 + (0 = no armour, else object - OPLATE + 1) */
-#define GEAR_WEAPON 624   /* + ch * 12 + (object - OSWORDofSLASHING) */
-#define GEAR_SHIELD 816   /* + ch */
+/* Visible gear: every class is drawn as one base body per sex, for which
+ * tools/tiles/gear.py makes a tile per armour and overlay tiles with each
+ * weapon and the shield in its hands. Returns the body tile and publishes the
+ * overlays. Anything else that is wielded or worn shows nothing. */
+#define GEAR_BODY   448   /* + sex * 11 + (0 = no armour, else object - OPLATE + 1) */
+#define GEAR_WEAPON 470   /* + sex * 12 + (object - OSWORDofSLASHING) */
+#define GEAR_SHIELD 494   /* + sex */
 static int gear_obj(int slot)
 {
   return (c[slot] >= 0 && c[slot] < IVENSIZE) ? (unsigned char) iven[c[slot]] : 0;
 }
 
-int wild_gear_tile(int ch)
+int wild_gear_tile(void)
 {
-  int a = gear_obj(WEAR), w = gear_obj(WIELD);
+  int a = gear_obj(WEAR), w = gear_obj(WIELD), ch = sex ? 1 : 0;
   if (ularn_shared != NULL)
   {
     ularn_shared->weapon_tile = (w >= OSWORDofSLASHING && w <= OSLAYER)

@@ -332,7 +332,7 @@ static void GetTile(int x, int y, int *TileId)
 
   if ((x == playerx) && (y == playery) && (c[BLINDCOUNT] == 0))
   {
-    *TileId = wild_gear_tile(class_num * 2 + (sex ? 1 : 0));   /* Wild Edition: visible gear */
+    *TileId = wild_gear_tile();   /* Wild Edition: visible gear */
     return;
   }
 

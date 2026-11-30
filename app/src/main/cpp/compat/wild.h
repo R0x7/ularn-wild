@@ -96,7 +96,7 @@ void wild_gold(int amount);           /* player picked up gold */
 void wild_died(int won);              /* game over */
 void wild_save(FILE *fp);             /* trailer, after write_spheres() */
 int  wild_restore(FILE *fp);          /* trailer; 0 = ok */
-int  wild_gear_tile(int ch);          /* front end: the player's tile, showing what is worn */
+int  wild_gear_tile(void);            /* front end: the player's tile, showing what is worn */
 void wild_paint(void);                /* front end: copy state into UlarnShared */
 
 /* Wizard-mode debug menu (key '='): places objects under the player,
