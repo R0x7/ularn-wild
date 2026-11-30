@@ -23,6 +23,7 @@ tools/host/rainbow.sh               # regression: rain clearing over the town by
 tools/host/lightning_hold.sh        # regression: storm lightning leaves the player's hold monster spell alone
 tools/host/bounty_hunter.sh          # regression: the Bounty Hunter perk pays bounties 50% more, and only with the board on
 tools/host/used_up_wield.sh          # regression: a wielded item that is eaten or hatches leaves nothing in hand
+tools/host/worn_hat_wield.sh         # regression: the hat on your head can't be wielded as well
 ```
 
 `play.sh --help` lists the options. The essentials:
