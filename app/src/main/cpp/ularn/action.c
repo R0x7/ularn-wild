@@ -43,6 +43,7 @@
 #include "show.h"
 #include "fortune.h"
 #include "wild.h"
+#include "wild_hats.h"
 
 /* =============================================================================
  * Local variables
@@ -332,10 +333,10 @@ void wield (void)
         Print("\nBut one arm is busy with your shield!");
         return;
       }
-      else if ((c[WEAR] == it) || (c[SHIELD] == it))
+      else if ((c[WEAR] == it) || (c[SHIELD] == it) || (wild_hats_worn_slot() == it))
       {
         Printf("\nYou can't wield your %s while you're wearing it!",
-            (c[WEAR] == it) ? "armor" : "shield");
+            (c[WEAR] == it) ? "armor" : (c[SHIELD] == it) ? "shield" : "hat");   /* Wild Edition: hats */
         return;
       }
       else
