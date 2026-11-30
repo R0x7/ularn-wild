@@ -144,6 +144,7 @@ static void dump(void)
     printf("STATUS: %s | %s\n", S->status1, S->status2);
     printf("POS: (%d,%d) level=%s hp=%d/%d gold=%d plevel=%d time=%d", S->player_x, S->player_y,
            S->level_name, S->hp, S->hpmax, S->gold, S->plevel, S->game_time);
+    printf(" gear=%d/%d/%d", S->tiles[S->player_y][S->player_x], S->weapon_tile, S->shield_tile);
     printf(" wild=0x%x hat=%d glitch=%d weather=0x%x coin=%d pet=(%d,%d) ctx=%d/%d", S->wild_flags,
            S->hat_tile, S->glitch, S->weather, S->coin_price, S->pet_x, S->pet_y, S->ctx_kind, S->ctx_object);
     if (S->pet_info[0])

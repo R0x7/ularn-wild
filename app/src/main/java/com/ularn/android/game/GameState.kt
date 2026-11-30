@@ -46,6 +46,7 @@ class GameState(private val shared: ByteBuffer, layout: IntArray) {
         const val EV_SEQ = 72; const val EV = 73; const val EVENTS_N = 74
         const val PET_INFO = 75; const val PET_LEVEL = 76
         const val BOUNTY_INFO = 77; const val COIN_HELD = 78
+        const val WEAPON_TILE = 79; const val SHIELD_TILE = 80
     }
 
     private val off = layout
@@ -114,6 +115,8 @@ class GameState(private val shared: ByteBuffer, layout: IntArray) {
     val perkBits get() = (wildFlags ushr 16) and 0xffff
     /** Overlay tile to draw on the player (a hat), 0 = none. */
     val hatTile get() = i(F.HAT_TILE)
+    /** Overlay tiles on the player (tools/tiles/gear.py), bottom to top; 0 = none. */
+    val gearTiles get() = intArrayOf(i(F.SHIELD_TILE), i(F.WEAPON_TILE), hatTile)
     /** Turns of glitch left; 0 = reality is fine. */
     val glitch get() = i(F.GLITCH)
     /** Surface weather: hour (0-23) in the low byte, weather state in the next. */

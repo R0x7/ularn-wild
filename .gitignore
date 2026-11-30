@@ -11,3 +11,4 @@ captures/
 .claude/
 tools/host/out/
 ularn-wild-local.apk
+__pycache__/
