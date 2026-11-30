@@ -12,6 +12,7 @@ feature (a saved game keeps the set it was started with).
 | Monster Trading Cards | [cards.md](cards.md) | Kills drop collectible cards (holo!) into a permanent album |
 | Vending Machines | [vending.md](vending.md) | Buy or kick machines for junk food, a rubber duck of identification, and a loot-eating Roomba |
 | Hats | [hats.md](hats.md) | Five hats with effects, drawn on your sprite |
+| Visible gear | [gear.md](gear.md) | Your character is drawn wearing the armor and holding the weapon and shield you have equipped |
 | LarnCoin | [coin.md](coin.md) | A volatile cryptocurrency at the bank, an ATM, and a Tax Auditor |
 | The Glitch Realm | [glitch.md](glitch.md) | A scroll of segfault corrupts reality: scrambled names, items and a null pointer monster |
 | Fishing | [fishing.md](fishing.md) | Fish at fountains for fish, boots, bottles, rings... or the Fountain Kraken |

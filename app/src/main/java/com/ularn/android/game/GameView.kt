@@ -657,8 +657,8 @@ class GameView(context: Context) : View(context) {
                 dstRect.set(left, top, right, bottom)
                 glitch.shift(dstRect, ty)
                 drawTile(canvas, s.tile(tx, ty))
-                // Wild Edition hats: the overlay tile sits on the player sprite (not when blind)
-                if (tx == s.playerX && ty == s.playerY && s.playerCursor && s.hatTile > 0) drawTile(canvas, s.hatTile)
+                // Wild Edition shield, weapon, hat: overlay tiles sit on the player sprite (not when blind)
+                if (tx == s.playerX && ty == s.playerY && s.playerCursor) for (g in s.gearTiles) if (g > 0) drawTile(canvas, g)
                 val o = s.overlay(tx, ty)
                 if (o >= 0) drawTile(canvas, o)
                 // Wild Edition pets: a little heart on your pet
@@ -714,7 +714,7 @@ class GameView(context: Context) : View(context) {
         for (ty in viewY0..viewY1) for (tx in viewX0..viewX1) {
             dstRect.set((tx - viewX0) * t, (ty - viewY0) * t, (tx - viewX0 + 1) * t, (ty - viewY0 + 1) * t)
             drawTile(c, s.tile(tx, ty))
-            if (tx == s.playerX && ty == s.playerY && s.playerCursor && s.hatTile > 0) drawTile(c, s.hatTile)
+            if (tx == s.playerX && ty == s.playerY && s.playerCursor) for (g in s.gearTiles) if (g > 0) drawTile(c, g)
             val o = s.overlay(tx, ty)
             if (o >= 0) drawTile(c, o)
             if (s.petX >= 0 && tx == s.petX && ty == s.petY) drawTile(c, TILE_PET_HEART)

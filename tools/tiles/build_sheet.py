@@ -13,6 +13,7 @@ grows by whole rows of 16 tiles. Exit code 1 on any validation error.
 """
 import os, re, sys
 from PIL import Image, ImageDraw
+from gear import gear_tiles
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "src")
@@ -87,6 +88,7 @@ def main():
     if errors:
         print("\n".join(errors))
         sys.exit(1)
+    tiles.update(gear_tiles(base))   # visible gear: generated, ids 448-495 (gear.py)
     top = max([RESERVED_MAX] + list(tiles))
     rows = (top // COLS) + 1
     sheet = Image.new("RGBA", (COLS * TILE, rows * TILE), (0, 0, 0, 0))
@@ -98,8 +100,7 @@ def main():
         if img is not None:
             sheet.paste(img, ((tid % COLS) * TILE, (tid // COLS) * TILE))
     sheet.save(OUT, optimize=True)
-    print(f"wrote {os.path.relpath(OUT, os.getcwd())}: {rows} rows, {len(tiles)} authored tiles "
-          f"({', '.join(str(t) for t in sorted(tiles)) or 'none'})")
+    print(f"wrote {os.path.relpath(OUT, os.getcwd())}: {rows} rows, {len(tiles)} authored or generated tiles")
 
 
 if __name__ == "__main__":

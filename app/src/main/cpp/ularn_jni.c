@@ -159,6 +159,8 @@ Java_com_ularn_android_NativeBridge_layout(JNIEnv *env, jclass cls)
         offsetof(UlarnShared, pet_level),
         offsetof(UlarnShared, bounty_info),
         offsetof(UlarnShared, coin_held),
+        offsetof(UlarnShared, weapon_tile),
+        offsetof(UlarnShared, shield_tile),
     };
     jintArray out;
     (void)cls;
