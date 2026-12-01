@@ -179,6 +179,14 @@ class Settings(context: Context) {
             WILDF_BOUNTY to "Town bounty board: WANTED posters with gold rewards",
         )
 
+        /**
+         * Labels of the features the running game was started without. Its mask
+         * comes from its save, so these stay off whatever the checkboxes say;
+         * Photo is left out because it follows the setting live.
+         */
+        fun wildOffIn(mask: Int): List<String> =
+            WILD_FEATURES.filter { (bit, _) -> bit != WILDF_PHOTO && mask and bit == 0 }.map { it.second }
+
         /** Highest difficulty the slider offers (the game itself accepts up to 100). */
         const val MAX_DIFFICULTY = 10
 

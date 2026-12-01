@@ -4,7 +4,8 @@ One short page per feature: what it is, how to find or use it in the game,
 and the setting that turns it off. The design brief for all of them is
 [`../WILD_EDITION_PLAN.md`](../WILD_EDITION_PLAN.md). Everything is on by
 default for new games; Settings → *Wild features* has one checkbox per
-feature (a saved game keeps the set it was started with).
+feature (a saved game keeps the set it was started with; during a game,
+the section lists any features that game has off).
 
 | Feature | Page | In one line |
 |---|---|---|

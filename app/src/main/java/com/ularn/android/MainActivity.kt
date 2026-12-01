@@ -752,6 +752,14 @@ class MainActivity : Activity(), ControlsOverlay.Listener {
         check("Arrow keys / numpad move (hardware keyboard)", settings.arrowsAsMoves) { settings.arrowsAsMoves = it }
 
         header("Wild features (new games start with these; a saved game keeps its own)")
+        // In a game, say which features its save has off, since ticking them here won't change it.
+        session.state?.takeIf { session.isRunning && it.runId != 0 }?.let { s ->
+            val off = Settings.wildOffIn(s.wildFlags)
+            box.addView(TextView(this).apply {
+                text = if (off.isEmpty()) "This game has every Wild feature." else "Off in this game: " + off.joinToString("; ")
+                textSize = 12f; alpha = 0.7f
+            })
+        }
         for ((bit, label) in Settings.WILD_FEATURES) check(label, settings.wild(bit)) { settings.setWild(bit, it) }
         check("Card drop toasts: show each card as it drops", settings.cardToasts) { settings.cardToasts = it }
         check("Reduce glitch effects (no shaking or colour cycling)", settings.reduceGlitch) { settings.reduceGlitch = it }
