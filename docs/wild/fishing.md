@@ -11,6 +11,10 @@ an **old boot** (the trading post pays 1 gold for it; one in five has a small ge
 inside the first time you pick it up), a **message in a bottle** (read it with
 **r** for a fortune; then the bottle is gone), a ring, or a potion someone threw in.
 
+About one cast in fifty, a **golden fish** flashes on the hook and begs to be
+let go in exchange for a wish. You always set it free, and you feel stronger,
+smarter, wiser, tougher, nimbler or more charming: +1 to one ability, at random.
+
 Read below ground, about one bottle in four holds a **treasure map** of the
 level you are standing on instead of a fortune. The game tells you which way
 the X lies and marks it on your map; a stash of gold is waiting there, bigger

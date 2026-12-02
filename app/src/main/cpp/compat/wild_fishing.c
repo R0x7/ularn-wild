@@ -9,7 +9,8 @@
  *     (f)ish (dungeon_obj.c: ofountain() -> wild_fishing_fish()).
  *   - Fishing takes 1-5 turns, monsters keep moving, and a hit makes you drop
  *     the line. The catch: a fish, nothing, an old boot, a message in a
- *     bottle, a ring, a potion or the fountain kraken. c[WILD_FISH_XP] counts
+ *     bottle, a ring, a potion, the fountain kraken or, rarely, a golden
+ *     fish that is let go for +1 to a random ability. c[WILD_FISH_XP] counts
  *     catches and shifts the odds away from boots and empty hooks.
  *   - A fish (OFISH) is eaten: heals 10 + character level. A bottle (OBOTTLE)
  *     is read: a fortune, then it's gone. Below ground, one note in four is
@@ -56,7 +57,7 @@
 enum
 {
   CATCH_NOTHING, CATCH_FISH, CATCH_BOOT, CATCH_BOTTLE, CATCH_RING,
-  CATCH_POTION, CATCH_KRAKEN, CATCH_KINDS
+  CATCH_POTION, CATCH_KRAKEN, CATCH_GOLDEN, CATCH_KINDS
 };
 
 /* Rings a fountain can cough up (ORING is ring mail, not a ring). */
@@ -84,8 +85,8 @@ static int dist(int x1, int y1, int x2, int y2)
 
 /* ---- the catch ---- */
 
-/* Base odds (out of 100): fish 45, nothing 20, boot 15, bottle 8, ring 5,
- * potion 4, kraken 3. Every 3 catches moves a point from the empty hook
+/* Base odds (out of 102): fish 45, nothing 20, boot 15, bottle 8, ring 5,
+ * potion 4, kraken 3, golden fish 2. Every 3 catches moves a point from the empty hook
  * (and half a point from the boot) to the bottle, ring and potion, up to 10. */
 static int pick_catch(void)
 {
@@ -101,6 +102,7 @@ static int pick_catch(void)
   w[CATCH_RING]    = 5 + s / 2;
   w[CATCH_POTION]  = 4 + s / 2;
   w[CATCH_KRAKEN]  = 3;
+  w[CATCH_GOLDEN]  = 2;
   for (i = 0; i < CATCH_KINDS; i++) total += w[i];
 
   r = rnd(total);   /* 1..total */
@@ -122,6 +124,25 @@ static void land(int obj, int arg)
     createitem(playerx, playery, obj, arg);
     Print("\nIt flops onto the floor next to you.");
   }
+}
+
+/* The golden fish begs to be let go and pays for it with +1 to a random
+ * ability. Nothing lands in the pack, so nothing new is saved. */
+static void golden_fish(void)
+{
+  static const char *feel[] =
+  {
+    "stronger", "smarter", "wiser", "tougher", "nimbler", "more charming"
+  };
+  int a = ABILITY_FIRST + rund(ABILITY_LAST - ABILITY_FIRST + 1);
+
+  Print("\nA golden fish flashes on the hook! \"Let me go,\" it pleads, \"and");
+  Print("\nI'll grant you a wish!\" You set it free.");
+  Printf(" You feel %s!", feel[a - ABILITY_FIRST]);
+  adjust_ability((AttributeType) a, 1);
+  c[WILD_FISH_XP]++;
+  wild_event(US_EV_WILD_FISHING, 1, 0, a);
+  recalc();
 }
 
 /* ---- the kraken ---- */
@@ -329,6 +350,9 @@ void wild_fishing_fish(void)
     case CATCH_POTION:
       Print("\nYou fish out a potion. Someone threw this in.");
       land(OPOTION, newpotion());
+      break;
+    case CATCH_GOLDEN:
+      golden_fish();
       break;
     case CATCH_KRAKEN:
       if (kraken_surfaces()) return;   /* the fountain is gone */
