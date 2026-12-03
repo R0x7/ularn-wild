@@ -635,15 +635,16 @@ class MainActivity : Activity(), ControlsOverlay.Listener {
             return
         }
         val items = mutableListOf<StartMenu.Item>()
-        fun item(label: String, accent: Boolean = false, action: () -> Unit) { items += StartMenu.Item(label, accent, action) }
-        slotsUi.mainActions(::item)
-        item("Save slots") { slotsPage = true; showStartPanel(true) }
-        item("Scoreboard") { slotsUi.useNoSlot(); startGame(listOf("-s")) }
-        item("Statistics") { StatsDialog.show(this, tracker.book) }
-        if (cards.enabled) item("Cards ${cards.album.collected}/${MonsterFacts.COUNT}") { cards.showAlbum() }
-        item("Controls") { startEditing() }
-        item("Settings") { showSettings() }
-        item("Quit") { finish() }
+        // tile: the sprite on the button, an id in assets/ularn_tiles.png
+        fun item(label: String, tile: Int, accent: Boolean = false, action: () -> Unit) { items += StartMenu.Item(label, tile, accent, action) }
+        slotsUi.mainActions { label, accent, action -> item(label, 82, accent, action) }   // dungeon entrance
+        item("Save slots", 107) { slotsPage = true; showStartPanel(true) }                 // chest
+        item("Scoreboard", 65) { slotsUi.useNoSlot(); startGame(listOf("-s")) }            // throne
+        item("Statistics", 106) { StatsDialog.show(this, tracker.book) }                   // book
+        if (cards.enabled) item("Cards ${cards.album.collected}/${MonsterFacts.COUNT}", 104) { cards.showAlbum() }   // scroll
+        item("Controls", 131) { startEditing() }                                           // round shield
+        item("Settings", 90) { showSettings() }                                            // hammer
+        item("Quit", 83) { finish() }                                                      // door
         startMenu.showTitle(items)
     }
 

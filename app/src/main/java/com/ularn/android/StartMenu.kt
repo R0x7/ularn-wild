@@ -29,7 +29,8 @@ class StartMenu(
     private val pill: (String, Boolean, () -> Unit) -> Button,
 ) : ScrollView(context) {
 
-    class Item(val label: String, val accent: Boolean = false, val action: () -> Unit)
+    /** [tile] is the sprite on the item's grid button: an id in assets/ularn_tiles.png. */
+    class Item(val label: String, val tile: Int, val accent: Boolean = false, val action: () -> Unit)
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
@@ -57,26 +58,34 @@ class StartMenu(
     /** Title page: the art and name, accent items as wide buttons, the rest in a grid. */
     fun showTitle(items: List<Item>) {
         val columns = begin()
-        panel.addView(art(), LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.CENTER_HORIZONTAL })
-        panel.addView(TextView(context).apply {
-            text = "ULARN"
-            contentDescription = "Ularn, Wild Edition"
-            if (Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true
-            textSize = 36f
-            letterSpacing = 0.25f
-            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
-            setTextColor(Color.rgb(255, 190, 60))
-            gravity = Gravity.CENTER
-            setPadding(0, dp(8), 0, 0)
-        })
-        panel.addView(TextView(context).apply {
-            text = "WILD EDITION"
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO   // read with the title
-            textSize = 12f
-            letterSpacing = 0.5f
-            setTextColor(Color.rgb(130, 205, 205))
+        val sideBySide = columns == 4   // keeps the page short enough for a phone on its side
+        panel.addView(LinearLayout(context).apply {
+            orientation = if (sideBySide) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setPadding(0, 0, 0, dp(12))
+            addView(art())
+            addView(LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                if (sideBySide) setPadding(dp(24), 0, 0, 0) else setPadding(0, dp(8), 0, 0)
+                addView(TextView(context).apply {
+                    text = "ULARN"
+                    contentDescription = "Ularn, Wild Edition"
+                    if (Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true
+                    textSize = 36f
+                    letterSpacing = 0.25f
+                    typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+                    setTextColor(Color.rgb(255, 190, 60))
+                    gravity = Gravity.CENTER
+                })
+                addView(TextView(context).apply {
+                    text = "WILD EDITION"
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO   // read with the title
+                    textSize = 12f
+                    letterSpacing = 0.5f
+                    setTextColor(Color.rgb(130, 205, 205))
+                    gravity = Gravity.CENTER
+                })
+            })
         })
         val (wide, grid) = items.partition { it.accent }
         for (i in wide) panel.addView(button(i.label, true, i.action, minDp = 54).apply {
@@ -85,7 +94,7 @@ class StartMenu(
         }, cell(-1, -2))
         // Cells match their row's height, so a label that wraps (large fonts) grows the whole row.
         for (row in grid.chunked(columns)) panel.addView(LinearLayout(context).apply {
-            for (i in row) addView(button(i.label, false, i.action), cell(0, -1).apply { weight = 1f })
+            for (i in row) addView(tileButton(i), cell(0, -1).apply { weight = 1f })
         })
     }
 
@@ -120,16 +129,29 @@ class StartMenu(
     private fun button(label: String, accent: Boolean, action: () -> Unit, minDp: Int = 46) =
         pill(label, accent, action).apply { minHeight = dp(minDp); minimumHeight = dp(minDp) }
 
+    /**
+     * A grid button in the game's own style: a square of dungeon floor with
+     * one of its sprites on it. The sheet's sprites are drawn on that floor
+     * colour, so they blend into the button.
+     */
+    private fun tileButton(i: Item) = button(i.label, false, i.action, minDp = 0).apply {
+        (background as? GradientDrawable)?.setColor(Color.rgb(66, 107, 107))
+        setPadding(dp(4), dp(8), dp(4), dp(6))
+        compoundDrawablePadding = dp(2)
+        setCompoundDrawables(null, sprite(i.tile)?.apply { setBounds(0, 0, dp(40), dp(40)) }, null, null)
+    }
+
+    private fun sprite(id: Int) = tile(id)?.let { BitmapDrawable(resources, it).apply { isFilterBitmap = false } }   // keep the pixels crisp
+
     private fun cell(width: Int, height: Int) = LinearLayout.LayoutParams(width, height).apply { setMargins(dp(3), dp(3), dp(3), dp(3)) }
 
     /** A strip of dungeon floor: an adventurer between four monsters, different every time. */
     private fun art() = LinearLayout(context).apply {
+        gravity = Gravity.CENTER
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         val foes = MONSTERS.shuffled()
-        for (id in foes.take(2) + HEROES.random() + foes.subList(2, 4)) tile(id)?.let { bmp ->
-            addView(ImageView(context).apply {
-                setImageDrawable(BitmapDrawable(resources, bmp).apply { isFilterBitmap = false })   // keep the pixels crisp
-            }, LinearLayout.LayoutParams(dp(48), dp(48)))
+        for (id in foes.take(2) + HEROES.random() + foes.subList(2, 4)) sprite(id)?.let {
+            addView(ImageView(context).apply { setImageDrawable(it) }, LinearLayout.LayoutParams(dp(48), dp(48)))
         }
     }
 
