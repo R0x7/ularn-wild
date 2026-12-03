@@ -69,19 +69,27 @@ class SlotsController(
     // ----------------------------------------------------------- start panel
 
     /**
-     * Adds the slot list to the start panel. [item] adds one of the panel's
-     * standard buttons (label, accent, action).
+     * The start menu's title page: the most recent game (if any) and "New
+     * game". [item] adds a button (label, accent, action); the accent one is
+     * the menu's big button.
      */
-    fun populate(panel: LinearLayout, item: (String, Boolean, () -> Unit) -> Unit) {
-        val list = slots.list()
-        val recent = list.filter { !it.isEmpty }.maxByOrNull { it.meta?.lastPlayed ?: 0L }
+    fun mainActions(item: (String, Boolean, () -> Unit) -> Unit) {
+        val recent = slots.list().filter { !it.isEmpty }.maxByOrNull { it.meta?.lastPlayed ?: 0L }
         if (recent != null && busySlot != recent.id) {
             val verb = if (recent.hasSave) "Continue" else "Resume"
             item("$verb: ${recent.title}", true) { play(recent) }
-        } else if (recent == null) {
-            item("New game", true) { slots.firstEmpty()?.let { askNewGame(it) } ?: toast("No empty slot") }
         }
+        item("New game", recent == null) {
+            slots.firstEmpty()?.let { askNewGame(it) } ?: toast("No empty slot: delete a slot first")
+        }
+    }
 
+    /**
+     * Adds the slot list to the start menu's save slots page. [item] adds one
+     * of the menu's standard buttons (label, accent, action).
+     */
+    fun populate(panel: LinearLayout, item: (String, Boolean, () -> Unit) -> Unit) {
+        val list = slots.list()
         panel.addView(TextView(activity).apply {
             text = "Save slots"
             setTextColor(Color.LTGRAY)

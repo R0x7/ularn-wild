@@ -76,9 +76,9 @@ class MainActivity : Activity(), ControlsOverlay.Listener {
     private lateinit var overlay: ControlsOverlay
     private lateinit var editBar: LinearLayout
     private lateinit var editBarScroll: HorizontalScrollView
-    private lateinit var startPanel: LinearLayout
-    private lateinit var startScroll: ScrollView
-    private lateinit var startTitle: TextView
+    private lateinit var startMenu: StartMenu
+    /** The start menu is on its save slots page, not the title page. */
+    private var slotsPage = false
 
     private var landscape = false
     private var keyboardShown = false
@@ -146,7 +146,7 @@ class MainActivity : Activity(), ControlsOverlay.Listener {
         game.contentDescription = "Game screen"
         announcer = MessageAnnouncer(game) { session.state }
         slotsUi = SlotsController(this, session, settings, startGame = { startGame(it) },
-            refresh = { if (startScroll.visibility == View.VISIBLE) showStartPanel(true) })
+            refresh = { if (startMenu.visibility == View.VISIBLE) showStartPanel(true) })
         slotsUi.migrate()
 
         val root = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
@@ -199,6 +199,7 @@ class MainActivity : Activity(), ControlsOverlay.Listener {
             applyOrientation(newConfig)
         }
         applyA11y()   // font scale
+        if (startMenu.visibility == View.VISIBLE) showStartPanel(true)   // its width and columns follow the window
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
@@ -619,64 +620,39 @@ class MainActivity : Activity(), ControlsOverlay.Listener {
     // ------------------------------------------------------- start panel
 
     private fun buildStartPanel(root: FrameLayout) {
-        startPanel = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(24), dp(20), dp(24), dp(20))
-            background = GradientDrawable().apply {
-                cornerRadius = dp(18).toFloat()
-                setColor(Color.argb(235, 22, 22, 26))
-                setStroke(dp(1), Color.argb(90, 255, 255, 255))
-            }
-            elevation = dp(8).toFloat()
-        }
-        startTitle = TextView(this).apply {
-            text = "ULARN"
-            contentDescription = "Ularn"
-            if (Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true
-            textSize = 30f
-            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
-            setTextColor(Color.rgb(255, 190, 60))
-            gravity = Gravity.CENTER
-        }
-        startScroll = ScrollView(this).apply {
-            isVerticalScrollBarEnabled = false
-            clipToPadding = false
-            setPadding(0, dp(12), 0, dp(12))
-            addView(startPanel)
-        }
-        root.addView(startScroll, FrameLayout.LayoutParams(dp(300), -2, Gravity.CENTER))
+        startMenu = StartMenu(this, { game.tileBitmap(it) }, ::pill)
+        root.addView(startMenu, FrameLayout.LayoutParams(-1, -1))
     }
 
     private fun showStartPanel(show: Boolean) {
-        if (!show) { startScroll.visibility = View.GONE; return }
-        startPanel.removeAllViews()
-        startPanel.addView(startTitle)
-        startPanel.addView(TextView(this).apply {
-            text = "The Caverns of Ularn"
-            setTextColor(Color.LTGRAY); gravity = Gravity.CENTER
-            setPadding(0, 0, 0, dp(14))
-        })
-        fun item(label: String, accent: Boolean = false, action: () -> Unit) {
-            startPanel.addView(pill(label, accent, action), LinearLayout.LayoutParams(-1, dp(44)).apply { topMargin = dp(8) })
+        if (!show) { slotsPage = false; startMenu.visibility = View.GONE; return }
+        if (slotsPage) {
+            // Save slots: continue / resume / new game / rename / delete / export / import.
+            startMenu.showPage { panel, item ->
+                item("‹ Back", false) { slotsPage = false; showStartPanel(true) }
+                slotsUi.populate(panel, item)
+            }
+            return
         }
-        // Save slots: continue / resume / new game / rename / delete / export / import.
-        slotsUi.populate(startPanel) { label, accent, action -> item(label, accent, action) }
+        val items = mutableListOf<StartMenu.Item>()
+        fun item(label: String, accent: Boolean = false, action: () -> Unit) { items += StartMenu.Item(label, accent, action) }
+        slotsUi.mainActions(::item)
+        item("Save slots") { slotsPage = true; showStartPanel(true) }
         item("Scoreboard") { slotsUi.useNoSlot(); startGame(listOf("-s")) }
-        item("Statistics & achievements") { StatsDialog.show(this, tracker.book) }
-        if (cards.enabled) item("Card album (${cards.album.collected}/${MonsterFacts.COUNT})") { cards.showAlbum() }
-        item("Edit controls") { startEditing() }
+        item("Statistics") { StatsDialog.show(this, tracker.book) }
+        if (cards.enabled) item("Cards ${cards.album.collected}/${MonsterFacts.COUNT}") { cards.showAlbum() }
+        item("Controls") { startEditing() }
         item("Settings") { showSettings() }
         item("Quit") { finish() }
-        startScroll.visibility = View.VISIBLE
-        startScroll.scrollTo(0, 0)
+        startMenu.showTitle(items)
     }
 
     // --------------------------------------------------------------- menu
 
     private fun showMenu() {
         if (!session.isRunning) {
-            if (startScroll.visibility != View.VISIBLE) showStartPanel(true) else finish()
+            if (slotsPage) { slotsPage = false; showStartPanel(true) }
+            else if (startMenu.visibility != View.VISIBLE) showStartPanel(true) else finish()
             return
         }
         // Label -> action, so features can append entries without index juggling.
