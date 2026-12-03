@@ -744,7 +744,8 @@ class GameView(context: Context) : View(context) {
     }
 
     private fun buildChips(s: GameState) {
-        val key = "${s.inputMode}|${s.answers}|${s.displayMode}"
+        val named: Map<Char, String> = if (s.inputMode == GameState.INPUT_PROMPT) promptLabels(s) else emptyMap()
+        val key = "${s.inputMode}|${s.answers}|${s.displayMode}|$named|${content.width()}"
         if (key == chipsKey) return
         chipsKey = key
         chips.clear()
@@ -755,7 +756,15 @@ class GameView(context: Context) : View(context) {
                 if (keys.size in 1..14) {
                     // Esc / Enter go last so letters stay in reading order.
                     val ordered = keys.filter { it != '\u001b' && it != '\r' } + keys.filter { it == '\r' } + keys.filter { it == '\u001b' }
-                    for (c in ordered) chips += Chip(keyLabel(c), byteArrayOf(c.code.toByte()))
+                    for (c in ordered) {
+                        if (c.isLetter() && c !in named) continue   // accepted, but not offered by this prompt
+                        val label = named[c] ?: keyLabel(c)
+                        if (chips.none { it.label == label }) chips += Chip(label, byteArrayOf(c.code.toByte()))   // "y" and "Y": one "Yes"
+                    }
+                    // Labels too long to share one row go in the grid instead of shrinking to nothing.
+                    uiBold.textSize = sp(14f)
+                    val room = (content.width() - dp(6f) * (chips.size + 1)) / maxOf(chips.size, 1) - dp(8f)
+                    itemGrid = chips.any { uiBold.measureText(it.label) * 0.75f > room }
                 }
             }
             GameState.INPUT_NUMBER -> {
@@ -770,6 +779,13 @@ class GameView(context: Context) : View(context) {
             }
             GameState.INPUT_DIR -> chips += Chip("Swipe or press a direction", null)
         }
+    }
+
+    /** What the letters of the prompt on screen mean (see [PromptLabels]). */
+    private fun promptLabels(s: GameState): Map<Char, String> {
+        fun rows(n: Int, ch: (Int, Int) -> Char) = List(n) { r -> String(CharArray(s.lineLen) { ch(r, it) }) }
+        return if (s.displayMode == GameState.DISPLAY_TEXT) PromptLabels.parse(rows(s.textLines, s::textChar).joinToString("\n"), s.answers)
+        else PromptLabels.parseMessages(rows(s.msgLines, s::msgChar), s.answers, s.lineLen)
     }
 
     /**
