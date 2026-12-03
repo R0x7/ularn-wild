@@ -185,7 +185,7 @@ weight 1, value 0, context action "Take"). Your feature adds behaviour.
 | 373–377 | Hats | the five hats as *items on the floor* |
 | 378–383 | Pets / Fishing / Radio | egg, rod, fish, boot, bottle, cassette |
 | 384–387 | Glitch / Fishing / Coin / Vending | null pointer, kraken, auditor, roomba |
-| 388–391 | LarnCoin | ATM, coin icon, up-arrow, down-arrow |
+| 388 | LarnCoin | ATM (389–391 are unused: the price ticker is text) |
 | 392–396 | Hats | hat *overlays* drawn on the player (transparent except the hat, sitting on the top ~12 rows) |
 | 397–399 | Pets | heart overlay, egg-crack frame 1, 2 |
 | 400–407 | Weather | rain 1–2, snow 1–2, night-sky stars 1–2, sun, moon |
@@ -499,7 +499,7 @@ up. Number go down. If you dodge your taxes, an auditor comes for you.
   `coins × price` (guarded).
 * HUD: `S->coin_price` set each `PaintStatus()`; Kotlin shows a tiny ticker
   "Ⓛ 123 ▲" at the right end of the status line when holdings > 0 or the
-  price moved this turn (use tiles 389–391 or just text; text is fine).
+  price moved this turn (as text).
 * **Tax Auditor** (`TAXAUDITOR`, 386): if `outstanding_taxes > 0` and the
   player is on the home level, each turn 1-in-150 chance to spawn an awake
   auditor near the entrance: LV 6, AC 6, DAM 0, HP 40, XP 50, special
@@ -508,7 +508,7 @@ up. Number go down. If you dodge your taxes, an auditor comes for you.
   `wild_turn`). Implement the attack via a new `spattack` case id (next
   unused number) in `monster.c`, guarded by `wild_on`.
 
-**Files you own.** `compat/wild_coin.c`, tiles 386, 388–391, `docs/wild/coin.md`.
+**Files you own.** `compat/wild_coin.c`, tiles 386, 388, `docs/wild/coin.md`.
 **Shared insertion points.** `store.c: obanksub()` menu, `scores.c:
 calc_score()`, `monster.c: spattack()` case + stats row, `ularn_android_panel.c`,
 `ularn_winandroid.c: PaintStatus()` (coin_price), `GameView.kt` ticker.

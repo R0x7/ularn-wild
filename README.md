@@ -2,7 +2,7 @@
 
 > This repo is **Ularn: Wild Edition**: the same port with a pile of
 > deliberately off-the-wall features bolted on (chiptune radio, monster
-> trading cards, vending machines, hats, a parody cryptocurrency, a glitch
+> trading cards, vending machines, hats, visible gear, a parody cryptocurrency, a glitch
 > realm, fishing, pets, level-up perks, weather, a Polaroid camera and a
 > town bounty board). It installs beside the normal app as **"Ularn Wild"** with its own saves.
 > The base app lives in [R0x7/android-ularn](https://github.com/R0x7/android-ularn);
