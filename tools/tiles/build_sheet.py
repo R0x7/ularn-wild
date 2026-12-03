@@ -7,12 +7,11 @@ Tile file format (see docs/WILD_EDITION_PLAN.md, "Tiles"):
   # k=#000000 w=#ffffff      (one or more "char=#rrggbb" per palette line)
   then exactly 32 lines of exactly 32 characters; '.' is transparent.
 
-Ids must be >= BASE_TILES (368). Reserved ids without a file get a magenta
-"missing" placeholder so a forgotten tile is obvious in the game. The sheet
-grows by whole rows of 16 tiles. Exit code 1 on any validation error.
+Ids must be >= BASE_TILES (368); an id without a file stays transparent. The
+sheet grows by whole rows of 16 tiles. Exit code 1 on any validation error.
 """
 import os, re, sys
-from PIL import Image, ImageDraw
+from PIL import Image
 from gear import gear_tiles
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -21,8 +20,6 @@ BASE = os.path.join(HERE, "base_sheet.png")
 OUT = os.path.join(HERE, "..", "..", "app", "src", "main", "assets", "ularn_tiles.png")
 TILE, COLS = 32, 16
 BASE_TILES = 368
-# Highest id the plan reserves (docs/WILD_EDITION_PLAN.md); the sheet always covers it.
-RESERVED_MAX = 447
 
 
 def parse_tile(path):
@@ -54,14 +51,6 @@ def parse_tile(path):
     return img
 
 
-def placeholder(tid):
-    img = Image.new("RGBA", (TILE, TILE), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    d.rectangle([2, 2, 29, 29], outline=(255, 0, 255, 255), fill=(80, 0, 80, 255))
-    d.text((5, 10), str(tid), fill=(255, 255, 255, 255))
-    return img
-
-
 def main():
     base = Image.open(BASE).convert("RGBA")
     if base.size[0] != COLS * TILE or base.size[1] != (BASE_TILES // COLS) * TILE:
@@ -89,16 +78,11 @@ def main():
         print("\n".join(errors))
         sys.exit(1)
     tiles.update(gear_tiles(base))   # visible gear: generated, ids 448-495 (gear.py)
-    top = max([RESERVED_MAX] + list(tiles))
-    rows = (top // COLS) + 1
+    rows = (max(tiles) // COLS) + 1
     sheet = Image.new("RGBA", (COLS * TILE, rows * TILE), (0, 0, 0, 0))
     sheet.paste(base, (0, 0))
-    for tid in range(BASE_TILES, rows * COLS):
-        img = tiles.get(tid)
-        if img is None and tid <= RESERVED_MAX:
-            img = placeholder(tid)
-        if img is not None:
-            sheet.paste(img, ((tid % COLS) * TILE, (tid // COLS) * TILE))
+    for tid, img in tiles.items():
+        sheet.paste(img, ((tid % COLS) * TILE, (tid // COLS) * TILE))
     sheet.save(OUT, optimize=True)
     print(f"wrote {os.path.relpath(OUT, os.getcwd())}: {rows} rows, {len(tiles)} authored or generated tiles")
 
