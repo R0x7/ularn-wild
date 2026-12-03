@@ -977,6 +977,8 @@ static void mmove(int sx, int sy, int dx, int dy)
     }
   }
 
+  if (monst_killed) wild_monster_gone(monst_id, dx, dy);   /* Wild Edition: a roomba's meal stays */
+
   /*
    * Store the location to which this monster has been moved, or -1 if
    * the monster was destroyed

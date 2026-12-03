@@ -14,7 +14,8 @@ turns. The **rubber duck** is "read" with **r**, or rubbed when you find it. It
 identifies every potion and scroll you carry, three times per game.
 
 From level 3 down, a **Roomba** sometimes trundles around eating anything left
-on the floor. Kill it and it coughs everything back up.
+on the floor. Kill it and it coughs everything back up; if it blunders into a
+pit, trap door, elevator or trap instead, what it ate is left lying next to it.
 
 Turn it all off with Settings → Wild features → *Vending machines, junk food, the rubber duck and the
 Roomba* (`WILDF_VENDING`).
