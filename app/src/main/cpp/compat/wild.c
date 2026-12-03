@@ -126,8 +126,19 @@ void wild_kill(int monst, int x, int y)
  * game cannot be won without. */
 void wild_annihilated(int monst, int x, int y)
 {
-  int i, n;
   wild_kill(monst, x, y);
+  wild_monster_gone(monst, x, y);
+}
+
+/* A monster left the map without hitm(): annihilated, or (monster.c:
+ * mmove()) lost to a pit, trap door, elevator or trap it wandered into.
+ * Roombas are dumb movers, so they do walk into those, and upstream drops
+ * nothing then: whatever the roomba had eaten, the potion of cure
+ * dianthroritis or the Eye of Larn included, was gone for good. Called
+ * while (x,y) still holds the monster's items; drops them around it. */
+void wild_monster_gone(int monst, int x, int y)
+{
+  int i, n;
   if (monst != ROOMBA) return;
   n = mitem[x][y].n;
   mitem[x][y].n = 0;

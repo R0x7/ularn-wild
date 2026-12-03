@@ -412,7 +412,11 @@ got loose and it is eating the loot.
   code already drops stolen items back out. Moves like a dumb monster
   (upstream handles movement); message when seen eating: *"The roomba hums
   contentedly as it eats <item>."* Killing it: *"The roomba beeps sadly and
-  coughs up its contents."*
+  coughs up its contents."* Being a dumb mover it can walk into a pit, trap
+  door, elevator or trap; `mmove()` takes it off the map without `hitm()`, so
+  `wild_monster_gone()` drops its meal around that cell (else the potion of
+  cure dianthroritis could vanish with it). A scroll of annihilation does the
+  same through `wild_annihilated()`; a sphere of annihilation destroys it all.
 
 **Files you own.** `compat/wild_vending.c`, tiles 368–372 and 387,
 `docs/wild/vending.md`.

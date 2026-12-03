@@ -25,6 +25,7 @@ tools/host/bounty_hunter.sh          # regression: the Bounty Hunter perk pays b
 tools/host/used_up_wield.sh          # regression: a wielded item that is eaten or hatches leaves nothing in hand
 tools/host/worn_hat_wield.sh         # regression: the hat on your head can't be wielded as well
 tools/host/golden_fish.sh            # regression: a golden fish is let go for +1 to one ability, nothing carried
+tools/host/roomba_trap.sh            # regression: a roomba that falls into a pit leaves what it ate behind
 ```
 
 `play.sh --help` lists the options. The essentials:
