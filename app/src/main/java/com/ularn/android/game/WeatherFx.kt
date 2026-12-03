@@ -137,9 +137,6 @@ class WeatherFx(private val view: View) {
 
     /** Sun (406) by day, moon (407) by night; -1 when weather isn't shown. */
     fun hudTile(): Int = if (!on) -1 else if (WeatherMath.isNight(hour)) WeatherMath.TILE_MOON else WeatherMath.TILE_SUN
-
-    /** Weather for a photo taken now: the same tint and precipitation, frozen. */
-    fun snapshotFrame() = frame
 }
 
 /**
@@ -176,8 +173,7 @@ object WeatherMath {
     fun hourOf(packed: Int) = packed and 0xff
     fun stateOf(packed: Int) = (packed ushr 8) and 0xff
 
-    /** The hour the game computes from its clock (gtime). */
-    /** Mirrors hour_now() in wild_weather.c: a new game starts at 08:00. */
+    /** The hour the game computes from its clock (gtime). Mirrors hour_now() in wild_weather.c: a new game starts at 08:00. */
     fun hourAt(gameTime: Long) = ((gameTime / TURNS_PER_HOUR + DAY_START_HOUR) % 24).toInt()
     const val DAY_START_HOUR = 8
 

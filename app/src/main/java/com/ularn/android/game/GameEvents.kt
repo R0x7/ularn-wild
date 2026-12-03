@@ -21,7 +21,6 @@ class GameEvents(private val state: () -> GameState?) {
     private var lastSeq = -1
 
     fun addListener(l: Listener) { listeners += l }
-    fun removeListener(l: Listener) { listeners -= l }
 
     /** Forget what was consumed: the next poll starts from "now" (new game). */
     fun reset() { lastSeq = -1 }
