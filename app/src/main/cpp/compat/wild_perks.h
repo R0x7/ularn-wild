@@ -24,7 +24,8 @@
 #define PERK_OWL      9
 #define PERK_MAPPER  10
 #define PERK_BOUNTY  11
-#define PERK_COUNT    12
+#define PERK_TROLL   12
+#define PERK_COUNT    13
 
 /* Non-zero when the character has perk `p` (and the feature is on). */
 int  wild_perk(int p);
