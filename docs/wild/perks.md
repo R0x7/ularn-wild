@@ -8,7 +8,7 @@ random perks you don't have yet.
   press `a`, `b` or `c`. Escape puts the choice off for about 10 turns (it
   comes back on its own; picks are never lost, and a saved game with a pick
   pending asks again after your first move). Several level-ups at once ask
-  one after the other. Once you have all twelve (eleven with the bounty board off), each level-up gives +5 max HP.
+  one after the other. Once you have all thirteen (twelve with the bounty board off), each level-up gives +5 max HP.
 * **Perks:** Magnet Hands (gold next to you slides over to you), Thick Skin
   (+2 AC), Vampiric (heal 1 HP per kill, 2 below a quarter of your HP),
   Bookworm (a quarter of your casts cost no spell point), Lucky (monsters
@@ -21,7 +21,7 @@ random perks you don't have yet.
   and volcanic tubes of each dungeon or volcano level you enter are marked on
   your map, including the level you are on when you take it), Bounty Hunter
   (the town crier's bounties pay 50% more; only offered with the bounty board
-  on).
+  on), Troll Blood (regain 1 HP every 10 turns, on top of normal healing).
 * **See them:** the side panel's PERKS section, and the end of the `\`
   (known spells / scrolls / potions) list.
 * **Disable:** Settings → Wild features → "Choose a perk on every level-up"

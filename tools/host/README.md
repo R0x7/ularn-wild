@@ -27,6 +27,7 @@ tools/host/worn_hat_wield.sh        # regression: the hat on your head can't be 
 tools/host/golden_fish.sh           # regression: a golden fish is let go for +1 to one ability, nothing carried
 tools/host/roomba_trap.sh           # regression: a roomba that falls into a pit leaves what it ate behind
 tools/host/gear.sh                  # regression: the player's tile and overlays follow the armour, weapon and shield in use
+tools/host/troll_blood.sh           # regression: the Troll Blood perk gives back 1 HP every 10 turns, and only with perks on
 ```
 
 `play.sh --help` lists the options. The essentials:
