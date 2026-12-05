@@ -15,9 +15,9 @@
  *   - Coins count towards the final score at their current price (scores.c).
  *   - The tax auditor (TAXAUDITOR): while the player owes taxes and is on the
  *     home level, one may turn up by the dungeon entrance. Its special attack
- *     (monster.c spattack() case 17) garnishes 10% of the carried gold towards
- *     the taxes instead of a blow (only a failed garnish roll lets an
- *     ordinary hit through); it leaves once the taxes are paid. The bank is
+ *     (monster.c spattack() case 17) garnishes 10% of the carried gold (never
+ *     more than the bill) towards the taxes instead of a blow (only a failed
+ *     garnish roll lets an ordinary hit through); it leaves once the taxes are paid. The bank is
  *     frozen while taxes are owed (upstream), but the ATM still works.
  *
  * Momentum and the "price moved this turn" flag are not saved: losing them
@@ -389,13 +389,16 @@ char *wild_coin_garnish(void)
   long amt;
 
   if (!wild_on(WILDF_COIN)) return 0;
-  if (c[GOLD] <= 0)
-    return "\nThe %s finds no gold to garnish and makes a note of it.";
   amt = c[GOLD] / 10;
   if (amt < 1) amt = 1;
+  if (amt > c[GOLD]) amt = c[GOLD];
+  if (amt > outstanding_taxes) amt = outstanding_taxes;
+  /* the money goes to the LRS, which keeps the tax bill on the scoreboard;
+   * only what it accepted leaves the purse, as at the LRS office */
+  amt = paytaxes(amt);
+  if (amt <= 0)
+    return "\nThe %s finds no gold to garnish and makes a note of it.";
   c[GOLD] -= amt;
-  /* the money goes to the LRS (the scoreboard keeps the tax bill) */
-  if (outstanding_taxes > 0) paytaxes(amt);
   wild_event(US_EV_WILD_COIN, COIN_EV_AUDITOR, 1, (int) amt);
   snprintf(msg, sizeof msg,
            "\nThe %%s garnishes %ld gp of your gold. The auditor issues you a receipt.", amt);
