@@ -19,7 +19,7 @@ any: how many coins you have and what they are worth at today's price.
 
 If you owe the LRS taxes, a **tax auditor** may turn up by the dungeon entrance
 while you are on the home level. Each time it gets you, it garnishes 10% of the
-gold you carry and puts it towards the tax bill. Pay your taxes and it leaves.
+gold you carry (never more than you owe) and puts it towards the tax bill. Pay your taxes and it leaves.
 You can also kill it.
 
 To turn it all off, go to Settings → Wild features → *LarnCoin at the bank (and the

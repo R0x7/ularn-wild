@@ -15,6 +15,7 @@ Options:
   --quiet         print only messages that changed + events
   --keep          keep the temp HOME/workdir (printed) for inspection
   --home DIR      reuse this HOME (to test save/restore across two runs)
+  --scores FILE   start with this scoreboard (Uscore) instead of a new one
   --wizard        start as a wizard (sends '-' + password first)
   --timeout MS    per-step idle timeout (default 4000)
   -- ARGS         extra game arguments (e.g. -- -r to restore a checkpoint)
@@ -40,7 +41,7 @@ def expand(step):
 
 def main():
     args = sys.argv[1:]
-    seed = wild = home = None
+    seed = wild = home = scores = None
     cls, quiet, keep, wizard, timeout = "a", False, False, False, 4000
     steps, gargs, script = [], [], None
     i = 0
@@ -50,6 +51,7 @@ def main():
         elif a == "--wild": wild = args[i + 1]; i += 2
         elif a == "--class": cls = args[i + 1]; i += 2
         elif a == "--home": home = args[i + 1]; i += 2
+        elif a == "--scores": scores = args[i + 1]; i += 2
         elif a == "--timeout": timeout = int(args[i + 1]); i += 2
         elif a == "--quiet": quiet = True; i += 1
         elif a == "--keep": keep = True; i += 1
@@ -69,6 +71,8 @@ def main():
     os.makedirs(work)
     for n in ("Uhelp", "Umaps", "Ufortune"):
         shutil.copy(os.path.join(ASSETS, n), work)
+    if scores:
+        shutil.copy(scores, os.path.join(work, "Uscore"))
     if home is None:
         home = os.path.join(tmp, "home")
     os.makedirs(home, exist_ok=True)

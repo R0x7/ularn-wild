@@ -28,6 +28,7 @@ tools/host/golden_fish.sh           # regression: a golden fish is let go for +1
 tools/host/roomba_trap.sh           # regression: a roomba that falls into a pit leaves what it ate behind
 tools/host/gear.sh                  # regression: the player's tile and overlays follow the armour, weapon and shield in use
 tools/host/troll_blood.sh           # regression: the Troll Blood perk gives back 1 HP every 10 turns, and only with perks on
+tools/host/tax_audit.sh             # regression: the tax auditor garnishes no more than the tax bill
 ```
 
 `play.sh --help` lists the options. The essentials:
