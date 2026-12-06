@@ -13,7 +13,8 @@ filters that combine: by rarity (common, uncommon, rare, epic for dragons and
 bosses, legendary for demons) and by what you have (all cards, found, holo,
 not found yet), so "Rare" + "Found" shows just your rare cards and the count
 line says how many of them there are. Tap a card to view it full screen; holo
-cards shimmer.
+cards shimmer. Swipe left or right there to flip through the cards the filters
+show (TalkBack offers Next card / Previous card actions instead).
 
 Settings → Wild features: untick **Monster trading cards drop from kills** to
 turn cards off (no drops, no album entries, no menu items; a saved game also
