@@ -103,7 +103,7 @@ class CardDrops(
             }
             elevation = dp(8).toFloat()
             isClickable = true
-            setOnClickListener { CardAlbumDialog.showCard(activity, album, renderer, d.monst) }
+            setOnClickListener { CardAlbumDialog.showCard(activity, album, renderer, listOf(d.monst), 0) }
             addView(ImageView(activity).apply {
                 setImageDrawable(BitmapDrawable(activity.resources, thumb))  // shrunk, so filtered
             }, LinearLayout.LayoutParams(dp(40), dp(40) * CardRenderer.H / CardRenderer.W))

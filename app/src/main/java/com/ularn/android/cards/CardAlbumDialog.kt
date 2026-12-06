@@ -4,9 +4,13 @@ import android.app.AlertDialog
 import android.app.Dialog
 import android.content.Context
 import android.graphics.Color
+import android.os.Bundle
+import android.view.GestureDetector
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.BaseAdapter
@@ -21,7 +25,8 @@ import java.util.Date
  * The card album: every card in monster order, owned ones in full and the
  * rest as "???" silhouettes, with a progress count and two filters: by
  * rarity, and by whether you have the card (all / found / holo / not yet).
- * Tapping a card opens it full screen (holo cards shimmer).
+ * Tapping a card opens it full screen (holo cards shimmer); swipe there to
+ * flip through the cards the filters show.
  */
 object CardAlbumDialog {
 
@@ -72,7 +77,7 @@ object CardAlbumDialog {
             }
         }
         grid.adapter = adapter
-        grid.setOnItemClickListener { _, _, pos, _ -> showCard(context, album, renderer, ids[pos]) }
+        grid.setOnItemClickListener { _, _, pos, _ -> showCard(context, album, renderer, ids, pos) }
 
         fun refresh() {
             val r = filters[spinner.selectedItemPosition.coerceAtLeast(0)].second
@@ -112,43 +117,86 @@ object CardAlbumDialog {
             .show()
     }
 
-    /** Full-screen view of one card; tap anywhere to close. */
-    fun showCard(context: Context, album: CardAlbum, renderer: CardRenderer, id: Int) {
+    /** Full-screen view of `ids[start]`; swipe left/right for the next or previous card in [ids], tap to close. */
+    fun showCard(context: Context, album: CardAlbum, renderer: CardRenderer, ids: List<Int>, start: Int) {
         val d = context.resources.displayMetrics.density
         val dm = context.resources.displayMetrics
-        val e = album[id]
         val dialog = Dialog(context, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
         val maxW = minOf((dm.widthPixels * 0.86f).toInt(), (dm.heightPixels * 0.72f * CardRenderer.W / CardRenderer.H).toInt())
-        val card = CardView(context).apply {
-            setCard(renderer.render(id, e, renderer.scaleFor(maxW)), e?.holo == true)
-            contentDescription = describe(id, e)
-        }
+        val scale = renderer.scaleFor(maxW)
+        val card = CardView(context)
         val info = TextView(context).apply {
             setTextColor(Color.LTGRAY)
             gravity = Gravity.CENTER
             textSize = 14f
             setPadding(0, (14 * d).toInt(), 0, 0)
-            text = buildString {
+        }
+        var pos = start
+        fun show() {
+            val id = ids[pos]
+            val e = album[id]
+            card.setCard(renderer.render(id, e, scale), e?.holo == true)
+            card.contentDescription = describe(id, e)
+            info.text = buildString {
                 if (e == null) append("Not found yet")
                 else {
                     append("Owned: ${e.count}")
                     if (e.holoCount > 0) append(" (${e.holoCount} holo)")
                     if (e.firstSeenAt > 0) append("\nFirst found ").append(DateFormat.getDateInstance().format(Date(e.firstSeenAt)))
                 }
+                if (ids.size > 1) append("\n\nCard ${pos + 1} of ${ids.size} - swipe for more")
                 append("\n\nTap to close")
             }
         }
-        val root = LinearLayout(context).apply {
+        /** Moves by [step] cards; false at either end of the list. */
+        fun flip(step: Int): Boolean {
+            if (pos + step !in ids.indices) return false
+            pos += step
+            show()
+            card.announceForAccessibility(card.contentDescription)
+            return true
+        }
+        var tapped = false
+        val gestures = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onDown(e: MotionEvent) = true
+            override fun onSingleTapUp(e: MotionEvent): Boolean { tapped = true; return true }
+            override fun onFling(e1: MotionEvent?, e2: MotionEvent, vx: Float, vy: Float): Boolean =
+                Math.abs(vx) > Math.abs(vy) && flip(if (vx < 0) 1 else -1)
+        })
+        val root = object : LinearLayout(context) {
+            override fun onTouchEvent(event: MotionEvent): Boolean {
+                val handled = gestures.onTouchEvent(event)
+                if (tapped) { tapped = false; performClick() }
+                return handled
+            }
+            override fun performClick(): Boolean { super.performClick(); dialog.dismiss(); return true }
+            override fun performAccessibilityAction(action: Int, args: Bundle?): Boolean = when (action) {
+                R_NEXT -> flip(1)
+                R_PREV -> flip(-1)
+                else -> super.performAccessibilityAction(action, args)
+            }
+            override fun onInitializeAccessibilityNodeInfo(node: AccessibilityNodeInfo) {
+                super.onInitializeAccessibilityNodeInfo(node)
+                // TalkBack can't swipe the card, so offer the same moves as actions.
+                if (pos + 1 in ids.indices) node.addAction(AccessibilityNodeInfo.AccessibilityAction(R_NEXT, "Next card"))
+                if (pos - 1 in ids.indices) node.addAction(AccessibilityNodeInfo.AccessibilityAction(R_PREV, "Previous card"))
+            }
+        }.apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
+            isClickable = true
             setBackgroundColor(Color.argb(240, 8, 8, 10))
             addView(card, LinearLayout.LayoutParams(maxW, maxW * CardRenderer.H / CardRenderer.W))
             addView(info)
-            setOnClickListener { dialog.dismiss() }
         }
+        show()
         dialog.setContentView(root)
         dialog.show()
     }
+
+    // Custom accessibility action ids; any value outside the framework's range works.
+    private const val R_NEXT = 0x7f0c0001
+    private const val R_PREV = 0x7f0c0002
 
     private fun caption(e: CardEntry?): String = when {
         e == null -> "???"
