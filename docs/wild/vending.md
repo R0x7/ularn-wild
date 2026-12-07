@@ -7,6 +7,11 @@ Step on it (or press the **Vending** context button) to **buy** junk food for
 wobble ominously. Kick a wobbling machine again and it falls on you (10–25
 damage, "crushed by a vending machine").
 
+About one purchase in ten snags on the coil and hangs there, just out of
+reach. Kick the machine and it shakes loose (that kick never wobbles or
+topples it), or buy again: the new snack knocks the stuck one down with it,
+two for the price of one. A stuck snack stays stuck if you leave and come back.
+
 Eat junk food with **e**, or when you find it on the floor. **Fizz** hastes you
 for 30 turns. **Pizza** heals a quarter of your max HP and sometimes gives +1 CON.
 An **energy drink** gives back 8 spell points but leaves you confused for a few

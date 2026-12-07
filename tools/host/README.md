@@ -29,6 +29,7 @@ tools/host/roomba_trap.sh           # regression: a roomba that falls into a pit
 tools/host/gear.sh                  # regression: the player's tile and overlays follow the armour, weapon and shield in use
 tools/host/troll_blood.sh           # regression: the Troll Blood perk gives back 1 HP every 10 turns, and only with perks on
 tools/host/tax_audit.sh             # regression: the tax auditor garnishes no more than the tax bill
+tools/host/stuck_snack.sh           # regression: a snagged vending snack comes loose with a kick or the next purchase, and survives a save
 ```
 
 `play.sh --help` lists the options. The essentials:

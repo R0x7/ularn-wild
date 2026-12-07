@@ -14,8 +14,10 @@
  *   - The roomba (ROOMBA) wanders some deeper levels eating floor items into
  *     its stolen-item slots; hitm() drops them back when it dies.
  *
- * A machine that wobbles keeps that state in its own iarg[][] (saved with the
- * level), so several machines can each be wobbly and save/restore keeps it.
+ * A machine that wobbles, or has a bought snack stuck on its coil, keeps that
+ * state in its own iarg[][] (saved with the level), so several machines can
+ * each be wobbly or stuck and save/restore keeps it. A stuck snack comes loose
+ * with the next kick, or with the next purchase (two for the price of one).
  *
  * Everything in this file runs only when the feature's bit is on (wild.c
  * checks before calling).
@@ -43,9 +45,11 @@
 #define ROOMBA_MINLEVEL 3
 #define DUCK_CHARGES    3
 
-/* iarg[][] of an OVENDING square */
+/* iarg[][] of an OVENDING square: bit flags (old saves only hold 0 or 1) */
 #define VEND_STEADY  0
 #define VEND_WOBBLY  1
+#define VEND_STUCK   2    /* a bought snack hangs on the coil */
+#define STUCK_CHANCE 10   /* % of purchases that snag */
 
 /* Levels that may get a machine: 1-10 and V1-V3. */
 static int vending_level(int lev)
@@ -194,7 +198,22 @@ static void vend_buy(void)
   c[GOLD] -= VEND_PRICE;
   wild_event(US_EV_WILD_VENDING, 0, 0, 0);
   Print("\nThe machine whirrs and clunks.");
-  vend_random();
+  if (iarg[playerx][playery] & VEND_STUCK)
+  {
+    Print("\nYour snack drops onto the stuck one and knocks it loose.");
+    Print(" Two for the price of one!");
+    iarg[playerx][playery] &= ~VEND_STUCK;
+    vend_random();
+    vend_random();
+  }
+  else if (rnd(100) <= STUCK_CHANCE)
+  {
+    Print("\nYour snack tips forward... and snags on the coil.");
+    Print(" It hangs there, just out of reach.");
+    iarg[playerx][playery] |= VEND_STUCK;
+  }
+  else
+    vend_random();
   UpdateStatus();
 }
 
@@ -205,7 +224,15 @@ static void vend_kick(void)
 
   Print("kick.");
   wild_event(US_EV_WILD_VENDING, 1, 0, 0);
-  if (iarg[playerx][playery] != VEND_WOBBLY && r <= 95)
+  if (iarg[playerx][playery] & VEND_STUCK)
+  {
+    /* the kick that every vending machine customer knows */
+    Print("\nThe stuck snack shakes loose!");
+    iarg[playerx][playery] &= ~VEND_STUCK;
+    vend_random();
+    return;
+  }
+  if (!(iarg[playerx][playery] & VEND_WOBBLY) && r <= 95)
   {
     if (r <= 50)
       Print("\nTHUNK.");
@@ -217,7 +244,7 @@ static void vend_kick(void)
     else
     {
       Print("\nThe machine wobbles ominously.");
-      iarg[playerx][playery] = VEND_WOBBLY;
+      iarg[playerx][playery] |= VEND_WOBBLY;
     }
     return;
   }
