@@ -385,6 +385,10 @@ got loose and it is eating the loot.
     (`losehp(DIED_WILD_VENDING, ...)` — add the death reason to `scores.h`
     `DiedReasonType` *at the end* and `whydead[]` "crushed by a vending
     machine") and the machine becomes `ONOTHING`.
+  * *(Added later:)* 10% of purchases **snag on the coil** (nothing drops;
+    `VEND_STUCK` bit in the machine's `iarg`, beside the wobble bit). The
+    next kick always shakes it loose (one item, no other kick outcome); the
+    next purchase knocks it down with the new one (two items for 50 gold).
   * A wall-mounted machine on the **home level** near the DND store would be
     a nice touch (place in `wild_make_level(0)`).
 * Food items are used by **eating** (`ACTION_EAT_COOKIE`, key `e`) — extend
