@@ -126,7 +126,7 @@ static int deepest_level(void)
 }
 
 /* Rain or a storm has just cleared over the town in daylight with the player
- * there to see it: a pot of gold appears at the end of the rainbow. It is an
+ * there to see it (and not blind): a pot of gold appears at the end of the rainbow. It is an
  * ordinary pile of gold on a free cell, already on the player's map. Returns
  * 0 (and nothing happens) if there is no free cell for it. */
 static int rainbow(int hour, int old)
@@ -207,7 +207,9 @@ static void change_weather(int hour)
     case WX_SNOW:  Print("\nSnow! In Larn!"); break;
     case WX_STORM: Print("\nThunder rolls over the mountains."); break;
     default:
-      if ((old == WX_RAIN || old == WX_STORM) && !is_night(hour) && rainbow(hour, old))
+      /* the blind see no rainbow: rainbow() marks the pot on the map itself */
+      if ((old == WX_RAIN || old == WX_STORM) && !is_night(hour) &&
+          c[BLINDCOUNT] == 0 && rainbow(hour, old))
         break;
       Print(old == WX_SNOW ? "\nThe snow stops and the sky clears." :
                              "\nThe clouds part. The sky clears.");

@@ -4,7 +4,8 @@
 # of weather pass in town (wizard debug menu "(t)urns", 1000 at a time) and
 # checks that each rainbow (event WILD_WEATHER(0,hour,2)) comes in daylight and
 # leaves exactly one new gold pile on the map; then that none comes while the
-# player is underground or with the Weather feature off. Perks (and LarnCoin's
+# player is blind (no rainbow seen, no pot marked), underground, or with the
+# Weather feature off. Perks (and LarnCoin's
 # price ticks) are off: a lightning kill's level-up prompt would stop the clock,
 # and 1000 turns of ticks would overflow the event ring. Exit code != 0 on
 # failure.
@@ -37,6 +38,14 @@ b=$(piles "$before"); a=$(piles "$out")
 out=$(./play.sh --seed 5 --wild $MASK --wizard --quiet '=o79\n0\ng' $ticks) || true
 echo "$out" | grep -q "EVENT: NEW_LEVEL(1" || fail "never reached level 1"
 [ "$(rainbows "$out")" = 0 ] || fail "a rainbow while underground"
+
+# blind (a potion of blindness, object 56 arg 13, picked up as c and drunk;
+# the ticks run no regen(), so it lasts): no rainbow seen, no pot marked
+out=$(./play.sh --seed 5 --wild $MASK --wizard --quiet '=o56\n13\n' 't' 'q' 'c' $ticks '!items') || true
+echo "$out" | grep -q "You drink a potion of blindness" || fail "never went blind"
+echo "$out" | grep -q "EVENT: WILD_WEATHER(0," || fail "the weather never cleared while blind"
+[ "$(rainbows "$out")" = 0 ] || fail "a rainbow seen while blind"
+[ "$(piles "$out")" = "$b" ] || fail "a pot of gold marked on the map while blind"
 
 # Weather feature (1<<9) off
 out=$(./play.sh --seed 5 --wild $((MASK & ~512)) --wizard --quiet $ticks) || true
