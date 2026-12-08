@@ -19,7 +19,7 @@ tools/host/coin_panel.sh            # regression: the LarnCoin the side panel sh
 tools/host/wild_monsters.sh         # regression: a genocided species is never replaced by a Wild monster
 tools/host/cartographer.sh          # regression: the Cartographer perk puts a new level's stairs on the map
 tools/host/died_event.sh            # regression: DIED reaches the app only when the game is over (not a revive, save or quit)
-tools/host/rainbow.sh               # regression: rain clearing over the town by day leaves a pot of gold on the map
+tools/host/rainbow.sh           # regression: rain clearing over the town by day leaves a pot of gold on the map (not when blind)
 tools/host/lightning_hold.sh        # regression: storm lightning leaves the player's hold monster spell alone
 tools/host/bounty_hunter.sh         # regression: the Bounty Hunter perk pays bounties 50% more, and only with the board on
 tools/host/used_up_wield.sh         # regression: a wielded item that is eaten or hatches leaves nothing in hand

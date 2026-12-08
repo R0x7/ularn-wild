@@ -26,7 +26,8 @@ The town above the dungeon has a clock and a sky.
   There is a pot of gold there, already marked on your map: 26-75 gold if
   you have only been to dungeon level 1, more the deeper you have been
   (about 300-900 once you have reached level 12 or the volcano). Rain that stops
-  at night, or while you are underground, leaves no rainbow.
+  at night, while you are underground, or while you are blind leaves no
+  rainbow.
 * **Shooting stars:** on a clear night in town (not through rain, snow or
   storm clouds, and not while you are blind) a shooting star now and then
   streaks across the sky and falls to earth; the game says which way, and
