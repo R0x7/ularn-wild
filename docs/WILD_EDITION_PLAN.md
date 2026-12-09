@@ -786,6 +786,11 @@ and a day/night cycle, because why does the town never rain.
   a pot of gold (an ordinary gold pile, 25d+rnd(50d) for the deepest level
   d visited) on a free cell, marked on the map, with a compass direction;
   event `WILD_WEATHER(0, hour, 2)` plays the gold chime.
+  *(Added later:)* every 8th night (from the third) is a full moon,
+  derived from `gtime` (nothing saved): announced at dusk, and at midnight
+  in town 4–6 awake jackals (a hell hound leading once level 6 has been
+  reached) are placed 3–5 squares from the player; event
+  `WILD_WEATHER(state, 0, 4)`.
 * Kotlin `game/WeatherFx.kt` called from `GameView.drawMap()` when `dlevel
   == 0` (home level): a day/night tint (multiply the map by a colour that
   goes warm at dawn/dusk and deep blue at night, 40% max darkness so it

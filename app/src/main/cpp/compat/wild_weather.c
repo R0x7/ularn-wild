@@ -25,7 +25,12 @@
  *     marked on the player's map (nothing new is saved);
  *   - on a clear night a shooting star now and then falls somewhere in
  *     town: an ordinary gem on a free cell, marked on the map like the pot
- *     of gold (nothing new is saved either).
+ *     of gold (nothing new is saved either);
+ *   - every eighth night is a full moon (the third night of a game is the
+ *     first), announced at dusk; at midnight under it a pack of jackals
+ *     (led by a hell hound once you have been to level 6) comes howling out
+ *     of the dark around the player. The phase follows from gtime, so
+ *     nothing new is saved here either.
  * The app draws the rest (game/WeatherFx.kt): tint, rain, snow, stars, the
  * sun / moon in the HUD, lightning flashes.
  * =============================================================================
@@ -66,6 +71,11 @@ extern UlarnShared *ularn_shared;
 #define RAINBOW_BASE     25   /* pot of gold: 25d + rnd(50d), d = deepest level */
 #define RAINBOW_RAND     50
 #define STAR_ODDS       500   /* 1 in 500 clear night turns (a night is 450) */
+#define MOON_CYCLE        8   /* every 8th night is a full moon ... */
+#define MOON_FIRST        2   /* ... starting with the third night */
+#define PACK_MIN          4   /* 4..6 hounds at midnight under a full moon */
+#define PACK_RAND         3
+#define PACK_LEADER_DEPTH 6   /* been this deep: a hell hound leads the pack */
 
 /* A new game starts at 08:00, so the first night is a few hundred turns away. */
 #define DAY_START_HOUR 8
@@ -314,6 +324,55 @@ static void lemmings_march(void)
     }
 }
 
+/* ---- the full moon ---- */
+
+/* Night n runs from 21:00 on day n to 05:59 on day n + 1 (day 0 is the first
+ * day of the game); every MOON_CYCLE-th one is lit by a full moon. Only
+ * meaningful while is_night(). */
+static int full_moon(void)
+{
+  long h = gtime / TURNS_PER_HOUR + DAY_START_HOUR;   /* hours since day 0, 00:00 */
+  long night = (h + 24 - NIGHT_START) / 24 - 1;
+  return night % MOON_CYCLE == MOON_FIRST;
+}
+
+/* Places one awake monster on a free cell 3-5 squares from the player, in
+ * the window the game moves monsters in, so it comes for them. */
+static int place_hound(int mon)
+{
+  int tries, x, y, d;
+  for (tries = 0; tries < 200; tries++)
+  {
+    x = playerx - 6 + rnd(11);
+    y = playery - 4 + rnd(7);
+    if (x < 0 || y < 0 || x >= MAXX || y >= MAXY) continue;
+    d = abs(x - playerx) > abs(y - playery) ? abs(x - playerx) : abs(y - playery);
+    if (d < 3 || !free_for_lemming(x, y)) continue;
+    mitem[x][y].mon = mon;
+    mitem[x][y].n = 0;
+    hitp[x][y] = monster[mon].hitpoints;
+    stealth[x][y] = STEALTH_AWAKE;
+    if (know[x][y] != OUNKNOWN) show1cell(x, y);
+    return 1;
+  }
+  return 0;
+}
+
+/* Midnight under a full moon: a pack of jackals closes in, led by a hell
+ * hound once the character has been deep enough to handle one. */
+static void moon_pack(int hour)
+{
+  int i, n = PACK_MIN - 1 + rnd(PACK_RAND), placed = 0;
+  int jackals = !(monster[JACKAL].flags & FL_GENOCIDED);
+  if (deepest_level() >= PACK_LEADER_DEPTH && !(monster[HELLHOUND].flags & FL_GENOCIDED))
+    placed += place_hound(HELLHOUND);
+  for (i = placed; i < n && jackals; i++)
+    placed += place_hound(JACKAL);
+  if (placed == 0) return;
+  wild_event(US_EV_WILD_WEATHER, state_now(), hour, 4);
+  Print("\nA chorus of howls rises under the full moon. The pack is hunting you!");
+}
+
 /* ---- storm lightning ---- */
 
 static void lightning(int hour)
@@ -377,9 +436,12 @@ void wild_weather_turn(void)
     }
     else if (hour == NIGHT_START)
     {
-      Print("\nNight falls. Things stir in the dark.");
+      Print(full_moon() ? "\nNight falls. A full moon rises over Larn, and something howls in the hills." :
+                          "\nNight falls. Things stir in the dark.");
       wild_event(US_EV_WILD_WEATHER, state, hour, 0);
     }
+    else if (hour == 0 && full_moon())
+      moon_pack(hour);
   }
 
   if (is_night(hour))
