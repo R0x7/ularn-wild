@@ -34,6 +34,12 @@ The town above the dungeon has a clock and a sky.
   the spot is marked on your map. A gem lies there: a diamond, ruby, emerald
   or sapphire worth as much as one found on the deepest dungeon level you
   have reached. On average a bit more than one clear night in two brings one.
+* **Full moon:** every eighth night is a full moon, the first on the third
+  night of a game; dusk tells you ("A full moon rises over Larn, and
+  something howls in the hills."). If you are in town at midnight under it,
+  a pack of 4-6 jackals comes howling out of the dark around you, led by a
+  hell hound once you have been down to dungeon level 6. Clouds don't stop
+  it; a genocided species stays away.
 * **At a glance:** the side panel (wide screens) has a SKY section: the day
   and time ("Day 2, 14:24"), the weather while you are in town (underground
   you only find out when you climb back out), and how long until night falls
