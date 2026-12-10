@@ -49,7 +49,7 @@ class CardDrops(
         if (settings.cardToasts) enqueue(drop)
     }
 
-    fun showAlbum() = CardAlbumDialog.show(activity, album, renderer)
+    fun showAlbum() = CardAlbumDialog.show(activity, album, renderer, store)
 
     // ---- popup: one at a time, a short queue for a fireball's worth of drops
 
