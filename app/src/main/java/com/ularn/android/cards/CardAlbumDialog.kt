@@ -25,12 +25,13 @@ import java.util.Date
  * The card album: every card in monster order, owned ones in full and the
  * rest as "???" silhouettes, with a progress count and two filters: by
  * rarity, and by whether you have the card (all / found / holo / not yet).
+ * The filters are remembered for the next time the album opens.
  * Tapping a card opens it full screen (holo cards shimmer); swipe there to
  * flip through the cards the filters show.
  */
 object CardAlbumDialog {
 
-    fun show(context: Context, album: CardAlbum, renderer: CardRenderer) {
+    fun show(context: Context, album: CardAlbum, renderer: CardRenderer, store: CardStore) {
         val d = context.resources.displayMetrics.density
         fun dp(v: Int) = (v * d).toInt()
         val thumbDp = 92
@@ -83,6 +84,8 @@ object CardAlbumDialog {
             val r = filters[spinner.selectedItemPosition.coerceAtLeast(0)].second
             val o = Owned.entries[ownedSpinner.selectedItemPosition.coerceAtLeast(0)]
             ids = album.ids(r, o)
+            store.rarityFilter = r?.name ?: ""
+            store.ownedFilter = o.name
             progress.text = album.summary(r, o)
             adapter.notifyDataSetChanged()
         }
@@ -90,6 +93,9 @@ object CardAlbumDialog {
             override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) = refresh()
             override fun onNothingSelected(p: AdapterView<*>?) {}
         }
+        // Unknown or stale names (no match) fall back to the first entry.
+        spinner.setSelection(filters.indexOfFirst { (it.second?.name ?: "") == store.rarityFilter }.coerceAtLeast(0))
+        ownedSpinner.setSelection(Owned.entries.indexOfFirst { it.name == store.ownedFilter }.coerceAtLeast(0))
         spinner.onItemSelectedListener = onPick
         ownedSpinner.onItemSelectedListener = onPick
 

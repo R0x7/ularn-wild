@@ -10,5 +10,19 @@ class CardStore(context: Context) {
 
     fun save(album: CardAlbum) = p.edit().putString(KEY, album.toJson()).apply()
 
-    private companion object { const val KEY = "album" }
+    /** The album's last rarity filter (enum name; "" = all rarities). */
+    var rarityFilter: String
+        get() = p.getString(RARITY, "") ?: ""
+        set(v) = p.edit().putString(RARITY, v).apply()
+
+    /** The album's last found/holo filter ([Owned] name). */
+    var ownedFilter: String
+        get() = p.getString(OWNED, "") ?: ""
+        set(v) = p.edit().putString(OWNED, v).apply()
+
+    private companion object {
+        const val KEY = "album"
+        const val RARITY = "albumRarity"
+        const val OWNED = "albumOwned"
+    }
 }
