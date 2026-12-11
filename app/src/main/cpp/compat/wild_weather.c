@@ -299,7 +299,7 @@ static void lemmings_march(void)
 {
   int x, y, k, ny;
   static const int dy[3] = { 0, -1, 1 };
-  if (c[TIMESTOP] || c[HOLDMONST] || (gtime & 1)) return;
+  if (c[TIMESTOP] || c[HOLDMONST] || !wild_tick || (gtime & 1)) return;
   for (x = 0; x < MAXX; x++)
     for (y = 0; y < MAXY; y++)
     {
