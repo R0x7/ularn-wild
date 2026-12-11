@@ -538,7 +538,7 @@ static void pet_turn(void)
   pet_defend();
   if (!pet_here()) return;
 
-  if ((gtime % PET_REGEN_TURNS) == 0 && c[WILD_PET_HP] < pet_maxhp(m))
+  if (wild_tick && (gtime % PET_REGEN_TURNS) == 0 && c[WILD_PET_HP] < pet_maxhp(m))
   {
     hitp[wild_extra[WX_PET_X]][wild_extra[WX_PET_Y]]++;
     c[WILD_PET_HP]++;

@@ -96,9 +96,14 @@ void wild_new_character(void)
   EACH(new_character, ())
 }
 
+int wild_tick;
+
 void wild_turn(void)
 {
+  static long last_gtime = -1;   /* not saved: a restored game ticks at once */
   if (c[WILD_FLAGS] == 0) return;
+  wild_tick = gtime != last_gtime;
+  last_gtime = gtime;
   EACH(turn, ())
 }
 

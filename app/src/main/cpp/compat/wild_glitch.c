@@ -156,7 +156,7 @@ static void spawn_null_pointer(void)
 static void null_pointers_hop(void)
 {
   int px[8], py[8], n = 0, x, y, i, nx, ny;
-  if (c[TIMESTOP] || (gtime & 1)) return;
+  if (c[TIMESTOP] || !wild_tick || (gtime & 1)) return;
   for (x = 0; x < MAXX && n < 8; x++)
     for (y = 0; y < MAXY && n < 8; y++)
       if (mitem[x][y].mon == NULLPOINTER) { px[n] = x; py[n] = y; n++; }

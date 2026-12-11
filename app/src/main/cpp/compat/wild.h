@@ -72,6 +72,13 @@ int wild_item_use(int obj);
 /* 3, 16..23 and 26..63 free: claim one by adding a define here */
 extern int wild_extra[WILD_EXTRA_COUNT];
 
+/* 1 while wild_turn() runs for an action that moved the game clock (gtime).
+ * wild_turn() follows every player action, but regen() moves gtime only on
+ * every other one while the player is hasted and not at all while time is
+ * stopped: anything done "every N turns" by gtime checks this first, or it
+ * happens twice on a hasted turn and on every action in stopped time. */
+extern int wild_tick;
+
 /* ---- hooks called by upstream code (see wild.c) ---- */
 void wild_init(void);                 /* after options, before restore */
 void wild_new_character(void);        /* a new game's character exists */
