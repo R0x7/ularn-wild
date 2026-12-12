@@ -12,6 +12,11 @@ A mysterious egg that hatches into a loyal little monster, if you carry it long 
   It bites monsters next to it or close to you, and they can bite back. It heals
   slowly. If you walk into it, you swap places with it instead of hitting it.
   Feeding it a fish (`e` with the pet next to you) heals it 10 HP.
+* **Fetch:** now and then (about once every 300 turns) a pet at your side
+  with nothing to fight brings you a few gold pieces it found ("Your jackal
+  brings you 12 gold pieces it found. Good jackal!"). Deeper levels and a
+  more grown pet mean more gold: up to 10 plus 10 per dungeon level (10 in
+  town), times 1 for a baby up to 4 for a fearsome one.
 * **Growing up:** a pet grows by fighting. After 5 kills of its own the baby
   is a *young* one, after 15 a *grown* one and after 30 a *fearsome* one. Each
   step gives it 8 more hit points (at once) and a harder bite. Only monsters
