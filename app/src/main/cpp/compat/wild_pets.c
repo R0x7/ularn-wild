@@ -53,6 +53,8 @@ extern UlarnShared *ularn_shared;
 #define EGG_MAXLEVEL       5
 #define PET_REGEN_TURNS   15   /* the pet heals 1 HP this often */
 #define PET_FISH_HP       10   /* a fish fed to the pet heals this much */
+#define PET_FETCH_TURNS  100   /* a pet at your side may fetch gold this often */
+#define PET_FETCH_ODDS     3   /* ... one time in this many */
 #define PET_HIT_CHANCE    50   /* % chance an adjacent awake hostile bites it */
 #define PET_TRAVELLING    (-1) /* wild_extra[WX_PET_LEVEL] between two levels */
 
@@ -64,6 +66,7 @@ extern UlarnShared *ularn_shared;
 #define PEV_DIED   2
 #define PEV_FOLLOW 3
 #define PEV_GROW   4           /* b = species, c = new stage */
+#define PEV_FETCH  5           /* b = species, c = gold */
 
 /* A pet grows up by fighting: each stage reached adds PET_GROW_HP to its
  * maximum hit points and PET_GROW_BITE to its bite. */
@@ -506,8 +509,21 @@ static void pet_defend(void)
   }
 }
 
+/* The pet brings the player a few gold pieces it sniffed out: more the
+ * deeper the level and the more grown the pet. */
+static void pet_fetch(void)
+{
+  long gold = (long) (pet_stage() + 1) * rnd(10 + 10 * level);
+  c[GOLD] += gold;
+  Printf("\nYour %s brings you %ld gold piece%s it found. Good %s!",
+         pet_name(), gold, gold == 1 ? "" : "s", pet_name());
+  wild_event(US_EV_WILD_PET, PEV_FETCH, pet_species(), (int) gold);
+  UpdateStatus();
+}
+
 static void pet_turn(void)
 {
+  int busy;
   int m = pet_species();
   if (m == 0) return;
 
@@ -533,7 +549,8 @@ static void pet_turn(void)
 
   if (!pet_verify()) return;
 
-  if (!pet_attack() && !pet_hunt()) pet_follow();
+  busy = pet_attack() || pet_hunt();
+  if (!busy) pet_follow();
   if (!pet_verify()) return;   /* hitm() may have done anything */
   pet_defend();
   if (!pet_here()) return;
@@ -543,6 +560,11 @@ static void pet_turn(void)
     hitp[wild_extra[WX_PET_X]][wild_extra[WX_PET_Y]]++;
     c[WILD_PET_HP]++;
   }
+
+  /* only a pet at your side with nothing to fight goes fetching */
+  if (!busy && wild_tick && (gtime % PET_FETCH_TURNS) == 0 && rnd(PET_FETCH_ODDS) == 1 &&
+      dist(wild_extra[WX_PET_X], wild_extra[WX_PET_Y], playerx, playery) <= 1)
+    pet_fetch();
 }
 
 /* ---- hooks ---- */
