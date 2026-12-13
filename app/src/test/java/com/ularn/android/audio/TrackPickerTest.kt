@@ -51,4 +51,13 @@ class TrackPickerTest {
         assertEquals(Songs.VICTORY, p.pick(Scene(0, endState = 2), all, 0))
         assertNull(p.pick(Scene(3, endState = 3), all, 0))
     }
+
+    @Test fun savedPickComesBackOnlyIfStillPlayable() {
+        assertEquals(Songs.DEPTHS, TrackPicker.choice("Depths", none))
+        assertEquals(Songs.SURF, TrackPicker.choice("Surf's Up", setOf(Songs.BONUS_SURF)))
+        assertNull(TrackPicker.choice("Surf's Up", none))   // tape not found (yet)
+        assertNull(TrackPicker.choice("Game Over", all))    // stingers are not pickable
+        assertNull(TrackPicker.choice(null, all))           // follow the dungeon
+        assertEquals(Songs.REGULAR + Songs.BONUS, TrackPicker.choices(all))
+    }
 }
