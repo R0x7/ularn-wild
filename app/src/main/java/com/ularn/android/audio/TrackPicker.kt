@@ -65,6 +65,12 @@ class TrackPicker {
             else -> Songs.VOLCANO
         }
 
+        /** The tracks the Radio dialog can pick: the regular ones, then the unlocked tapes. */
+        fun choices(unlocked: Set<Int>): List<Song> = Songs.REGULAR + unlocked.sorted().mapNotNull { Songs.BONUS.getOrNull(it) }
+
+        /** A saved pick by [name], if it is still one of [choices]; null = follow the dungeon. */
+        fun choice(name: String?, unlocked: Set<Int>): Song? = choices(unlocked).firstOrNull { it.name == name }
+
         /** Phrases that only a store's text page shows (see ularn/store.c). */
         val SHOP_WORDS = listOf("Thrift Shoppe", "College of Ularn", "Trading Post", "Revenue Service", "McDope")
         const val BANK_WORDS = "Bank of Ularn"

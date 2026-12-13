@@ -37,8 +37,8 @@ class Radio(
     private val main = Handler(Looper.getMainLooper())
 
     @Volatile private var resumed = false
-    /** The player's pick in the Radio dialog; null = follow the dungeon. */
-    private var chosen: Song? = null
+    /** The player's pick in the Radio dialog; null = follow the dungeon. Kept across app restarts. */
+    private var chosen: Song? = TrackPicker.choice(prefs.getString(KEY_CHOSEN, null), unlocked)
     /** Level of the last NEW_LEVEL event, to tell stairs up from down. */
     @Volatile private var lastLevel = -1
     /** DIED / WON arrive before the game shows its final score. */
@@ -187,12 +187,16 @@ class Radio(
             playing.text = "Now playing: " + (s?.name ?: "nothing") +
                 if (chosen == null) "\n(follows the dungeon)" else "\n(your pick)"
         }
-        fun choose(s: Song?) { chosen = s; update(); refresh() }
+        fun choose(s: Song?) {
+            chosen = s
+            prefs.edit().putString(KEY_CHOSEN, s?.name).apply()
+            update(); refresh()
+        }
         box.addView(playing)
         box.addView(Button(activity).apply {
             text = "Next track"; isAllCaps = false
             setOnClickListener {
-                val list = listOf<Song?>(null) + Songs.REGULAR + unlocked.sorted().map { Songs.BONUS[it] }
+                val list = listOf<Song?>(null) + TrackPicker.choices(unlocked)
                 val i = list.indexOf(chosen)
                 choose(list[(i + 1) % list.size])
             }
@@ -248,6 +252,7 @@ class Radio(
 
     companion object {
         private const val KEY_UNLOCKED = "unlocked"
+        private const val KEY_CHOSEN = "chosen"
         private const val TICK_MS = 250L
         /** Demon lords and the Demon Prince (monster tiles 56..63). */
         private val DEMON_LORD_TILES = 56..63

@@ -15,6 +15,8 @@ every later game.
 
 In a game, **Menu → Radio** shows what's playing, lets you skip to the next
 track or pick a tape, and has the music and sound-effect volume sliders.
+The track you pick stays picked, even after the app restarts, until you
+choose **Follow the dungeon**.
 The radio goes quiet when the app is in the background.
 
 Turn it off with **Settings → Wild features → Dungeon Radio** (new games
