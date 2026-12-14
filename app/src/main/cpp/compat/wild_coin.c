@@ -424,15 +424,18 @@ void wild_coin_turn(void)
 {
   price_moved = 0;
   (void) price();   /* repairs a missing price */
-  if (rnd(COIN_NEWS_ODDS) == 1)
-    price_news();
-  else if (++ticks >= COIN_TICK)
+  if (c[TIMESTOP] == 0)   /* the market is frozen with everything else */
   {
-    ticks = 0;
-    if (price() > COIN_RUG_PRICE && rnd(COIN_RUG_ODDS) == 1)
-      rug_pull();
-    else
-      price_step();
+    if (rnd(COIN_NEWS_ODDS) == 1)
+      price_news();
+    else if (++ticks >= COIN_TICK)
+    {
+      ticks = 0;
+      if (price() > COIN_RUG_PRICE && rnd(COIN_RUG_ODDS) == 1)
+        rug_pull();
+      else
+        price_step();
+    }
   }
   auditor_turn();
 }

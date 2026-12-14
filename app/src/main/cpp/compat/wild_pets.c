@@ -337,6 +337,7 @@ static void egg_turn(void)
 {
   if (egg_slot() < 0) return;      /* only a carried egg incubates */
   if (pet_species() != 0) return;  /* one pet at a time */
+  if (c[TIMESTOP]) return;         /* stopped time stops the incubation too */
   if (c[WILD_EGG] <= 0) c[WILD_EGG] = EGG_TURNS;
   c[WILD_EGG]--;
   if (c[WILD_EGG] == EGG_WOBBLE) Print("\nThe egg wobbles.");

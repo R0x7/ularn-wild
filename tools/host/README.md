@@ -33,6 +33,7 @@ tools/host/tax_audit.sh             # regression: the tax auditor garnishes no m
 tools/host/stuck_snack.sh           # regression: a snagged vending snack comes loose with a kick or the next purchase, and survives a save
 tools/host/full_moon.sh            # regression: every 8th night is a full moon, and a pack hunts you at its midnight in town
 tools/host/hasted_turns.sh          # regression: "every N turns" Wild effects (pet healing, marching lemmings, the null pointer) happen once per game turn while hasted
+tools/host/time_stop.sh             # regression: the Wild countdowns (egg, glitch, LarnCoin price) stand still while time is stopped
 ```
 
 `play.sh --help` lists the options. The essentials:
