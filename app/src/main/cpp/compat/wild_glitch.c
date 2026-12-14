@@ -262,7 +262,7 @@ void wild_glitch_new_character(void)
 void wild_glitch_turn(void)
 {
   scroll_sync();
-  if (c[WILD_GLITCH] > 0)
+  if (c[WILD_GLITCH] > 0 && c[TIMESTOP] == 0)   /* runs on game time, like regen()'s timers */
   {
     c[WILD_GLITCH]--;
     if (c[WILD_GLITCH] == 0)
