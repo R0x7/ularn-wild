@@ -491,6 +491,10 @@ up. Number go down. If you dodge your taxes, an auditor comes for you.
   halving!"*, *"A whale dumps."*). If price > 1500: 1-in-50 chance per tick
   of a **rug pull**: price → 1, message *"LarnCoin's founder has moved to a
   volcano. The price collapses."*
+  *(Added later:)* while the player holds coins, one news item in four is an
+  **airdrop** instead: +10% coins (at least 1) and a 10–20% dip (*"Airdrop!
+  You receive 2 free LarnCoin. Everyone sells theirs; ..."*), event
+  `WILD_COIN(4, price, coins)`.
 * Bank menu (`store.c: obanksub()`): add options **(b)uy LarnCoin / (s)ell
   LarnCoin** showing price, holdings (`c[WILD_COINS]`) and their value; sell
   pays into the bank account. Extend the prompt string/switch minimally; keep

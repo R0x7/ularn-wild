@@ -8,7 +8,8 @@
  *     price in gold, c[WILD_COINS] the player's holdings (both saved with c[]).
  *     Every COIN_TICK turns the price takes a random walk step with momentum;
  *     now and then there is news (a big jump), and above COIN_RUG_PRICE the
- *     founder may rug-pull it down to 1.
+ *     founder may rug-pull it down to 1. A holder's news is now and then an
+ *     airdrop: 10% more coins (at least 1), and the price dips 10-20%.
  *   - Trading: the Bank of Larn menu gets (b)uy / (c)ash out (store.c calls
  *     the wild_coin_bank_* helpers), and an ATM (OCOINATM) outside the bank on
  *     the home level buys and sells for cash with a 5% fee.
@@ -61,6 +62,9 @@ extern UlarnShared *ularn_shared;
 #define COIN_EV_NEWS    1   /* b = price, c = story */
 #define COIN_EV_RUG     2
 #define COIN_EV_AUDITOR 3   /* b = 0 arrives, 1 garnish (c = gold), 2 leaves */
+#define COIN_EV_AIRDROP 4   /* b = price, c = coins received */
+
+#define AIRDROP_ODDS    4   /* 1 in N news items, while holding coins */
 
 static int ticks;      /* turns since the last price step */
 static int momentum;   /* +1 / -1: the way the last step went */
@@ -118,6 +122,20 @@ static void price_news(void)
   Printf("\nLarnCoin news: %s", news[i].text);
   Printf(" LarnCoin is %s to %ld gp.", news[i].up ? "up" : "down", price());
   wild_event(US_EV_WILD_COIN, COIN_EV_NEWS, (int) price(), i);
+}
+
+/* Free coins for every holder, so everybody sells: the price dips. */
+static void airdrop(void)
+{
+  long got = c[WILD_COINS] / 10;
+  if (got < 1) got = 1;
+  if (got > COIN_MAX_HOLD - c[WILD_COINS]) got = COIN_MAX_HOLD - c[WILD_COINS];
+  c[WILD_COINS] += got;
+  momentum = -1;
+  set_price(nudge(price(), 9 + rnd(11), 0));   /* 10..20% */
+  Printf("\nLarnCoin news: Airdrop! You receive %ld free LarnCoin.", got);
+  Printf(" Everyone sells theirs; LarnCoin is down to %ld gp.", price());
+  wild_event(US_EV_WILD_COIN, COIN_EV_AIRDROP, (int) price(), (int) got);
 }
 
 static void rug_pull(void)
@@ -427,7 +445,12 @@ void wild_coin_turn(void)
   if (c[TIMESTOP] == 0)   /* the market is frozen with everything else */
   {
     if (rnd(COIN_NEWS_ODDS) == 1)
-      price_news();
+    {
+      if (c[WILD_COINS] > 0 && c[WILD_COINS] < COIN_MAX_HOLD && rnd(AIRDROP_ODDS) == 1)
+        airdrop();
+      else
+        price_news();
+    }
     else if (++ticks >= COIN_TICK)
     {
       ticks = 0;
