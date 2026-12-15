@@ -6,6 +6,9 @@ percent, and it tends to keep going the way it last went. Now and then there is
 news that moves it 30–60% in one go ("A famous gnome posts about LarnCoin.",
 "A whale dumps."). Above 1500 gold the founder may leave for a volcano, and
 then the price drops to 1.
+While you hold coins, now and then the news is an **airdrop**: you get 10%
+more coins for free (at least one), and the price dips 10-20% as everyone
+sells theirs.
 
 In the bank, **b** buys coins (paid from your account first, then from your
 pocket) and **c** cashes them out into your account. The **LarnCoin ATM** next
