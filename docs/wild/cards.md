@@ -15,7 +15,8 @@ not found yet), so "Rare" + "Found" shows just your rare cards and the count
 line says how many of them there are. The album reopens with the filters you
 last picked. Tap a card to view it full screen; holo
 cards shimmer. Swipe left or right there to flip through the cards the filters
-show (TalkBack offers Next card / Previous card actions instead).
+show; on a keyboard or gamepad the left/right arrow and page up/down keys do
+the same (TalkBack offers Next card / Previous card actions instead).
 
 Settings → Wild features: untick **Monster trading cards drop from kills** to
 turn cards off (no drops, no album entries, no menu items; a saved game also

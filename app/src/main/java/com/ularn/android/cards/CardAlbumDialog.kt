@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.os.Bundle
 import android.view.GestureDetector
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -27,7 +28,8 @@ import java.util.Date
  * rarity, and by whether you have the card (all / found / holo / not yet).
  * The filters are remembered for the next time the album opens.
  * Tapping a card opens it full screen (holo cards shimmer); swipe there to
- * flip through the cards the filters show.
+ * flip through the cards the filters show (or use the left/right arrow or
+ * page up/down keys on a keyboard or gamepad).
  */
 object CardAlbumDialog {
 
@@ -123,7 +125,7 @@ object CardAlbumDialog {
             .show()
     }
 
-    /** Full-screen view of `ids[start]`; swipe left/right for the next or previous card in [ids], tap to close. */
+    /** Full-screen view of `ids[start]`; swipe left/right (or arrow keys) for the next or previous card in [ids], tap to close. */
     fun showCard(context: Context, album: CardAlbum, renderer: CardRenderer, ids: List<Int>, start: Int) {
         val d = context.resources.displayMetrics.density
         val dm = context.resources.displayMetrics
@@ -194,6 +196,15 @@ object CardAlbumDialog {
             setBackgroundColor(Color.argb(240, 8, 8, 10))
             addView(card, LinearLayout.LayoutParams(maxW, maxW * CardRenderer.H / CardRenderer.W))
             addView(info)
+        }
+        dialog.setOnKeyListener { _, code, ev ->
+            val step = when (code) {
+                KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_PAGE_DOWN -> 1
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_PAGE_UP -> -1
+                else -> 0
+            }
+            if (step != 0 && ev.action == KeyEvent.ACTION_DOWN) flip(step)
+            step != 0 // swallow both key down and up so focus doesn't wander
         }
         show()
         dialog.setContentView(root)
