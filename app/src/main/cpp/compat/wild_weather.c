@@ -449,14 +449,16 @@ void wild_weather_turn(void)
     /* twice the random monsters: one extra tick of the main loop's countdown
      * (never down to 0 here, so the game's own check makes the monster) */
     if (c[TIMESTOP] == 0 && rmst > 1) rmst--;
-    if (rnd(MIGRATION_ODDS) == 1) lemming_migration();
+    /* the odds are per game turn: none while time is stopped, one roll
+     * per turn while hasted (wild_tick) */
+    if (wild_tick && rnd(MIGRATION_ODDS) == 1) lemming_migration();
     /* stars are only seen through a clear sky, and not by the blind */
-    if (state == WX_CLEAR && c[BLINDCOUNT] == 0 && rnd(STAR_ODDS) == 1)
+    if (wild_tick && state == WX_CLEAR && c[BLINDCOUNT] == 0 && rnd(STAR_ODDS) == 1)
       shooting_star(hour);
   }
   lemmings_march();
 
-  if (state == WX_STORM && rnd(LIGHTNING_ODDS) == 1) lightning(hour);
+  if (wild_tick && state == WX_STORM && rnd(LIGHTNING_ODDS) == 1) lightning(hour);
 }
 
 void wild_weather_new_level(int lev)
