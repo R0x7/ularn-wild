@@ -4,11 +4,11 @@ app/build/
 app/.cxx/
 local.properties
 .idea/
+.claude/
 *.iml
 captures/
 .externalNativeBuild/
 .kotlin/
-.claude/
 tools/host/out/
 ularn-wild-local.apk
 __pycache__/
