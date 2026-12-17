@@ -31,6 +31,7 @@ tools/host/roomba_trap.sh           # regression: a roomba that falls into a pit
 tools/host/gear.sh                  # regression: the player's tile and overlays follow the armour, weapon and shield in use
 tools/host/troll_blood.sh           # regression: the Troll Blood perk gives back 1 HP every 10 turns, and only with perks on
 tools/host/tax_audit.sh             # regression: the tax auditor garnishes no more than the tax bill
+tools/host/glitched_vending.sh      # regression: during a glitch each vending machine vends once for free, and remembers it across a save
 tools/host/stuck_snack.sh           # regression: a snagged vending snack comes loose with a kick or the next purchase, and survives a save
 tools/host/full_moon.sh            # regression: every 8th night is a full moon, and a pack hunts you at its midnight in town
 tools/host/hasted_turns.sh          # regression: "every N turns" Wild effects (pet healing, marching lemmings, the null pointer) happen once per game turn while hasted

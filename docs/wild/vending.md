@@ -12,6 +12,12 @@ reach. Kick the machine and it shakes loose (that kick never wobbles or
 topples it), or buy again: the new snack knocks the stuck one down with it,
 two for the price of one. A stuck snack stays stuck if you leave and come back.
 
+While reality is glitched (a scroll of segfault, see [glitch.md](glitch.md)),
+a machine's price display reads NaN: the prompt offers to buy for NaN gold,
+and that purchase is free, even with an empty purse. Then the machine
+reboots and charges 50 gold again; each machine falls for it only once per
+game.
+
 Eat junk food with **e**, or when you find it on the floor. **Fizz** hastes you
 for 30 turns. **Pizza** heals a quarter of your max HP and sometimes gives +1 CON.
 An **energy drink** gives back 8 spell points but leaves you confused for a few

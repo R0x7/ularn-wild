@@ -9,7 +9,8 @@ A scroll of segfault corrupts reality for 60-120 turns.
   tiles over a few squares, slipping horizontal slices, cycling colours, the
   odd HUD letter replaced by a block); items are drawn as other items (walls,
   doors, stairs and traps never change); monsters wear each other's names
-  in messages ("The lemming hits you"); and a **null pointer** blinks into
+  in messages ("The lemming hits you"); each vending machine's price reads
+  NaN, and it vends one snack for free; and a **null pointer** blinks into
   being near you and hops about erratically. Kill it for three random items
   and a pile of gold. It ends with "Reality reasserts itself"; a saved game
   keeps the glitch (and its scrambled names) until then.

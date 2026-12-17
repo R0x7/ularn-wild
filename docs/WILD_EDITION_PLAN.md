@@ -389,6 +389,9 @@ got loose and it is eating the loot.
     `VEND_STUCK` bit in the machine's `iarg`, beside the wobble bit). The
     next kick always shakes it loose (one item, no other kick outcome); the
     next purchase knocks it down with the new one (two items for 50 gold).
+  * *(Added later:)* while the Glitch Realm is on (`c[WILD_GLITCH] > 0`) a
+    machine's price reads NaN: one free purchase per machine, then the
+    `VEND_GLITCHED` bit in its `iarg` makes it charge 50 again for good.
   * A wall-mounted machine on the **home level** near the DND store would be
     a nice touch (place in `wild_make_level(0)`).
 * Food items are used by **eating** (`ACTION_EAT_COOKIE`, key `e`) — extend

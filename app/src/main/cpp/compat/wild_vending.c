@@ -50,6 +50,14 @@
 #define VEND_WOBBLY  1
 #define VEND_STUCK   2    /* a bought snack hangs on the coil */
 #define STUCK_CHANCE 10   /* % of purchases that snag */
+#define VEND_GLITCHED 4   /* gave away its one glitched freebie */
+
+/* While reality is glitched (wild_glitch.c), each machine's price display
+ * reads NaN for one purchase: it vends for free, then reboots for good. */
+static int vend_glitched(void)
+{
+  return c[WILD_GLITCH] > 0 && !(iarg[playerx][playery] & VEND_GLITCHED);
+}
 
 /* Levels that may get a machine: 1-10 and V1-V3. */
 static int vending_level(int lev)
@@ -190,12 +198,19 @@ static void vend_random(void)
 static void vend_buy(void)
 {
   Print("buy.");
-  if (c[GOLD] < VEND_PRICE)
+  if (vend_glitched())
+  {
+    Print("\nThe price display flickers: PRICE: NaN. It doesn't take your gold.");
+    Print("\nThen it reboots. It won't fall for that twice.");
+    iarg[playerx][playery] |= VEND_GLITCHED;
+  }
+  else if (c[GOLD] < VEND_PRICE)
   {
     Printf("\nYou don't have %d gold.", (long) VEND_PRICE);
     return;
   }
-  c[GOLD] -= VEND_PRICE;
+  else
+    c[GOLD] -= VEND_PRICE;
   wild_event(US_EV_WILD_VENDING, 0, 0, 0);
   Print("\nThe machine whirrs and clunks.");
   if (iarg[playerx][playery] & VEND_STUCK)
@@ -264,7 +279,9 @@ static void vending_machine(void)
 {
   int i;
   Print("\n\nThere is a humming vending machine here.");
-  i = get_prompt_input("\nThe machine hums. (b)uy for 50 gold, (k)ick it, or (i)gnore? ",
+  i = get_prompt_input(vend_glitched()
+                       ? "\nThe machine hums. (b)uy for NaN gold, (k)ick it, or (i)gnore? "
+                       : "\nThe machine hums. (b)uy for 50 gold, (k)ick it, or (i)gnore? ",
                        "bki\033", 1);
   switch (i)
   {
