@@ -917,13 +917,29 @@ class GameView(context: Context) : View(context) {
         }
         override fun onScale(d: ScaleGestureDetector): Boolean {
             val s = state ?: return false
-            val fitAll = minOf(mapRect.width() / s.mapW, mapRect.height() / s.mapH)
-            val newPx = (tilePx * d.scaleFactor).coerceIn(fitAll, dp(80f))
-            tileDp = newPx / density
+            tileDp = zoomedTilePx(s, d.scaleFactor) / density
             return true
         }
         override fun onScaleEnd(d: ScaleGestureDetector) { onZoomChanged?.invoke(tileDp) }
     })
+
+    /** Tile size after zooming by [factor], kept between "whole level fits" and 80dp. */
+    private fun zoomedTilePx(s: GameState, factor: Float): Float {
+        val fitAll = minOf(mapRect.width() / s.mapW, mapRect.height() / s.mapH)
+        return (tilePx * factor).coerceIn(fitAll, dp(80f))
+    }
+
+    /** Keyboard zoom (Ctrl + / Ctrl - / Ctrl 0), like pinching; [factor] 0 resets to automatic. */
+    private fun zoomKey(factor: Float) {
+        if (factor == 0f) tileDp = 0f
+        else {
+            val s = state ?: return
+            if (s.displayMode != GameState.DISPLAY_MAP || tilePx <= 0f) return
+            tileDp = zoomedTilePx(s, factor) / density
+        }
+        invalidate()
+        onZoomChanged?.invoke(tileDp)
+    }
 
     /** Direction key from the player towards a map point, or null. */
     private fun directionTo(s: GameState, x: Float, y: Float): Char? {
@@ -1208,6 +1224,13 @@ class GameView(context: Context) : View(context) {
         }
 
         if (event.isCtrlPressed) {
+            val zoom = when (keyCode) {
+                KeyEvent.KEYCODE_EQUALS, KeyEvent.KEYCODE_PLUS, KeyEvent.KEYCODE_NUMPAD_ADD -> 1.25f
+                KeyEvent.KEYCODE_MINUS, KeyEvent.KEYCODE_NUMPAD_SUBTRACT -> 0.8f
+                KeyEvent.KEYCODE_0, KeyEvent.KEYCODE_NUMPAD_0 -> 0f
+                else -> null
+            }
+            if (zoom != null) { zoomKey(zoom); return true }
             val base = event.getUnicodeChar(0)
             if (base in 'a'.code..'z'.code) { onInput?.invoke(byteArrayOf((base - 'a'.code + 1).toByte())); return true }
         }

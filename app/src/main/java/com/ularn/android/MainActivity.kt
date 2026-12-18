@@ -746,7 +746,7 @@ class MainActivity : Activity(), ControlsOverlay.Listener {
             text = "Reset map zoom"; isAllCaps = false
             setOnClickListener { settings.tileDp = 0f; game.tileDp = 0f; toast("Zoom reset") }
         })
-        box.addView(TextView(this).apply { text = "Pinch the map to zoom in or out; the view follows your character."; textSize = 12f; alpha = 0.7f })
+        box.addView(TextView(this).apply { text = "Pinch the map to zoom in or out (on a keyboard: Ctrl +, Ctrl - and Ctrl 0 to reset); the view follows your character."; textSize = 12f; alpha = 0.7f })
 
         header("Keyboard")
         check("Arrow keys / numpad move (hardware keyboard)", settings.arrowsAsMoves) { settings.arrowsAsMoves = it }
