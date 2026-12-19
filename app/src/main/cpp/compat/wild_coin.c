@@ -397,7 +397,7 @@ static void auditor_turn(void)
     dismiss_auditors();
     return;
   }
-  if (c[TIMESTOP] || rnd(AUDITOR_ODDS) != 1 || auditor_here()) return;
+  if (!wild_tick || rnd(AUDITOR_ODDS) != 1 || auditor_here()) return;
   spawn_auditor();
 }
 
@@ -442,7 +442,9 @@ void wild_coin_turn(void)
 {
   price_moved = 0;
   (void) price();   /* repairs a missing price */
-  if (c[TIMESTOP] == 0)   /* the market is frozen with everything else */
+  /* once per game turn (wild_tick): frozen while time is stopped, and not
+   * twice as fast while the player is hasted */
+  if (wild_tick)
   {
     if (rnd(COIN_NEWS_ODDS) == 1)
     {
