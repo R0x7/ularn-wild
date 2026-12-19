@@ -37,6 +37,7 @@ tools/host/full_moon.sh            # regression: every 8th night is a full moon,
 tools/host/hasted_turns.sh          # regression: "every N turns" Wild effects (pet healing, marching lemmings, the null pointer) happen once per game turn while hasted
 tools/host/time_stop.sh             # regression: the Wild countdowns (egg, glitch, LarnCoin price) stand still while time is stopped
 tools/host/storm_time_stop.sh       # regression: storm lightning, lemming migrations and shooting stars roll once per game turn (none in stopped time)
+tools/host/coin_haste.sh            # regression: the LarnCoin market and the tax auditor roll once per game turn, also while hasted
 ```
 
 `play.sh --help` lists the options. The essentials:
