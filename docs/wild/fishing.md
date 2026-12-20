@@ -9,7 +9,8 @@ A cast takes 1–5 turns. Monsters keep moving, and if one hits you, you drop yo
 line. You may reel in a **fish** (eat it with **e**: heals 10 + your level), nothing,
 an **old boot** (the trading post pays 1 gold for it; one in five has a small gem
 inside the first time you pick it up), a **message in a bottle** (read it with
-**r** for a fortune; then the bottle is gone), a ring, or a potion someone threw in.
+**r** for a fortune; then the bottle is gone), a ring, a potion someone threw in, or a sodden **purse of wishing coins** that goes
+straight into your gold (6–30 gold on level 1, about 10 more for each level deeper).
 
 About one cast in fifty, a **golden fish** flashes on the hook and begs to be
 let go in exchange for a wish. You always set it free, and you feel stronger,

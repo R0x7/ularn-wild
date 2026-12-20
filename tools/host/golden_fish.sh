@@ -11,7 +11,7 @@ fail() { echo "$out"; echo "FAIL: $1"; exit 1; }
 cast() { ./play.sh --seed "$1" --wild 3839 --wizard --class f '=o112\n0\n' 't' '=o9\n0\n' 'f' 2>&1 || true; }
 abil() { echo "$out" | grep '^STATUS' | tail -1 | grep -o "$1=[0-9]*" | cut -d= -f2; }
 
-for case in "39 CHA more_charming" "40 DEX nimbler"; do
+for case in "35 CON tougher" "190 INT smarter"; do
   set -- $case
   out=$(cast "$1")
   echo "$out" | grep -q "A golden fish flashes on the hook" || fail "seed $1: no golden fish"
