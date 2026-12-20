@@ -9,8 +9,9 @@
  *     (f)ish (dungeon_obj.c: ofountain() -> wild_fishing_fish()).
  *   - Fishing takes 1-5 turns, monsters keep moving, and a hit makes you drop
  *     the line. The catch: a fish, nothing, an old boot, a message in a
- *     bottle, a ring, a potion, the fountain kraken or, rarely, a golden
- *     fish that is let go for +1 to a random ability. c[WILD_FISH_XP] counts
+ *     bottle, a ring, a potion, a purse of wishing coins (gold, more of it
+ *     deeper down), the fountain kraken or, rarely, a golden fish that is
+ *     let go for +1 to a random ability. c[WILD_FISH_XP] counts
  *     catches and shifts the odds away from boots and empty hooks.
  *   - A fish (OFISH) is eaten: heals 10 + character level. A bottle (OBOTTLE)
  *     is read: a fortune, then it's gone. Below ground, one note in four is
@@ -57,7 +58,7 @@
 enum
 {
   CATCH_NOTHING, CATCH_FISH, CATCH_BOOT, CATCH_BOTTLE, CATCH_RING,
-  CATCH_POTION, CATCH_KRAKEN, CATCH_GOLDEN, CATCH_KINDS
+  CATCH_POTION, CATCH_KRAKEN, CATCH_GOLDEN, CATCH_COINS, CATCH_KINDS
 };
 
 /* Rings a fountain can cough up (ORING is ring mail, not a ring). */
@@ -85,8 +86,8 @@ static int dist(int x1, int y1, int x2, int y2)
 
 /* ---- the catch ---- */
 
-/* Base odds (out of 102): fish 45, nothing 20, boot 15, bottle 8, ring 5,
- * potion 4, kraken 3, golden fish 2. Every 3 catches moves a point from the empty hook
+/* Base odds (out of 106): fish 45, nothing 20, boot 15, bottle 8, ring 5,
+ * potion 4, coins 4, kraken 3, golden fish 2. Every 3 catches moves a point from the empty hook
  * (and half a point from the boot) to the bottle, ring and potion, up to 10. */
 static int pick_catch(void)
 {
@@ -103,6 +104,7 @@ static int pick_catch(void)
   w[CATCH_POTION]  = 4 + s / 2;
   w[CATCH_KRAKEN]  = 3;
   w[CATCH_GOLDEN]  = 2;
+  w[CATCH_COINS]   = 4;
   for (i = 0; i < CATCH_KINDS; i++) total += w[i];
 
   r = rnd(total);   /* 1..total */
@@ -143,6 +145,20 @@ static void golden_fish(void)
   c[WILD_FISH_XP]++;
   wild_event(US_EV_WILD_FISHING, 1, 0, a);
   recalc();
+}
+
+/* A purse of the coins people toss in for luck: straight into the gold,
+ * 6..30 gold on level 1 and about 10 more for each level below. Nothing
+ * lands in the pack, so nothing new is saved. */
+static void wishing_coins(void)
+{
+  int gold = 5 * level + rnd(10 * level + 15);
+
+  Printf("\nYou snag a sodden purse full of wishing coins: %d gold!", gold);
+  Print(" Someone's wishes are your gain.");
+  c[GOLD] += gold;
+  c[WILD_FISH_XP]++;
+  wild_event(US_EV_WILD_FISHING, 1, OGOLDPILE, gold);
 }
 
 /* ---- the kraken ---- */
@@ -353,6 +369,9 @@ void wild_fishing_fish(void)
       break;
     case CATCH_GOLDEN:
       golden_fish();
+      break;
+    case CATCH_COINS:
+      wishing_coins();
       break;
     case CATCH_KRAKEN:
       if (kraken_surfaces()) return;   /* the fountain is gone */
