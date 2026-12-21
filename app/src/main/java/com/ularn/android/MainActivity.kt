@@ -772,7 +772,9 @@ class MainActivity : Activity(), ControlsOverlay.Listener {
         AlertDialog.Builder(this)
             .setTitle("Settings")
             .setView(ScrollView(this).apply { addView(box) })
-            .setPositiveButton("OK") { _, _ ->
+            .setPositiveButton("OK", null)
+            // Back or a tap outside closes it too; apply then as well, since the ticks are already saved.
+            .setOnDismissListener {
                 settings.playerName = name.text.toString()
                 settings.orientation = rotation.selectedItemPosition
                 applySettings()
