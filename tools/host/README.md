@@ -39,6 +39,7 @@ tools/host/hasted_turns.sh          # regression: "every N turns" Wild effects (
 tools/host/time_stop.sh             # regression: the Wild countdowns (egg, glitch, LarnCoin price) stand still while time is stopped
 tools/host/storm_time_stop.sh       # regression: storm lightning, lemming migrations and shooting stars roll once per game turn (none in stopped time)
 tools/host/coin_haste.sh            # regression: the LarnCoin market and the tax auditor roll once per game turn, also while hasted
+tools/host/sanitize.sh              # regression: smoke.sh and wild_monsters.sh run clean under ASan and UBSan (no pack reads outside iven[])
 ```
 
 `play.sh --help` lists the options. The essentials:
