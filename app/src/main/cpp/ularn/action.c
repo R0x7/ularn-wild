@@ -415,7 +415,7 @@ void wear (void)
             Print("\nYou are already wearing a shield.");
             return;
           }
-          if (iven[c[WIELD]] == O2SWORD)
+          if (c[WIELD] >= 0 && iven[c[WIELD]] == O2SWORD)
           {
             Print("\nYour hands are busy with the two handed sword!");
             return;
