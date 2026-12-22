@@ -1141,7 +1141,7 @@ void recalc (void)
   c[REGEN]=1;
   c[ENERGY]=0;
 
-  for (i = 0; i <= IVENSIZE ; i++)
+  for (i = 0; i < IVENSIZE ; i++)
   {
     switch (iven[i])
     {

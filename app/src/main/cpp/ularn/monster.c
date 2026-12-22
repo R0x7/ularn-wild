@@ -1772,7 +1772,7 @@ int hitm(int x, int y, int amt, int SpellFlag)
     /* Deal with weapon based effects */
     
     /* Deal with Vorpy */
-    if ((c[WIELD] > 0) &&
+    if ((c[WIELD] >= 0) &&
         (iven[c[WIELD]] == OVORPAL) &&
         (rnd(20) == 1) &&
         ((monster[monst].flags & FL_HEAD) != 0) &&
@@ -1785,7 +1785,7 @@ int hitm(int x, int y, int amt, int SpellFlag)
     if (monst >= DEMONLORD)
     {
       if (c[LANCEDEATH]) amt = 300;
-      if (iven[c[WIELD]] == OSLAYER) amt = 10000;
+      if (c[WIELD] >= 0 && iven[c[WIELD]] == OSLAYER) amt = 10000;
     }
   }
   
@@ -1901,7 +1901,7 @@ void hitplayer (int x, int y)
    */
   if (mster >= DEMONLORD)
   {
-    if (iven[c[WIELD]] == OSLAYER)
+    if (c[WIELD] >= 0 && iven[c[WIELD]] == OSLAYER)
     {
       /* does between 1/10 and 1/2 damage */
       dam =  (rnd(5) * dam) / 10;
