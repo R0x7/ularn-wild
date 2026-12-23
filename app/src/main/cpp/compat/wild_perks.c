@@ -46,12 +46,13 @@
 #define PERK_EXHAUSTED_HP   5   /* every perk taken: a pick is +5 max HP */
 #define PERK_DEFER_TURNS   10   /* Escape at the prompt: ask again after this */
 #define PERK_TROLL_TURNS   10   /* Troll Blood: turns per hit point regained */
+#define PERK_SPRING_TURNS  15   /* Mana Spring: turns per spell point regained */
 
 static const char *perk_name[PERK_COUNT] =
 {
   "Magnet Hands", "Thick Skin", "Vampiric", "Bookworm", "Lucky",
   "Nimble", "Haggler", "Glass Cannon", "Second Wind", "Night Owl",
-  "Cartographer", "Bounty Hunter", "Troll Blood"
+  "Cartographer", "Bounty Hunter", "Troll Blood", "Mana Spring"
 };
 
 static const char *perk_desc[PERK_COUNT] =
@@ -68,7 +69,8 @@ static const char *perk_desc[PERK_COUNT] =
   "+2 to all stats at night in town",
   "the stairs of every level you enter go on your map",
   "town crier bounties pay 50% more",
-  "regain 1 HP every 10 turns"
+  "regain 1 HP every 10 turns",
+  "regain 1 spell point every 15 turns"
 };
 
 /* Night Owl when there is no day/night (the weather feature is off). */
@@ -77,9 +79,9 @@ static const char *owl_desc_no_weather = "+1 intelligence, permanently";
 /* Turn before which an Escaped choice is not offered again. */
 static long defer_until = 0;
 
-/* Turn at which Troll Blood next heals. Not saved: a restored game heals
- * at its first turn, then every PERK_TROLL_TURNS. */
-static long troll_next = 0;
+/* Turns at which Troll Blood and Mana Spring next give a point back. Not
+ * saved: a restored game gives one at its first turn, then on schedule. */
+static long troll_next = 0, spring_next = 0;
 
 /* ---- helpers for the shared insertion points (wild_perks.h) ---- */
 
@@ -196,18 +198,32 @@ static void owl(void)
   UpdateStatus();
 }
 
-/* Troll Blood: 1 HP back every PERK_TROLL_TURNS turns, on top of the
- * game's own regeneration. Counted on gtime, so a time warp forward heals
- * once, not once per skipped turn. */
-static void troll(void)
+/* 1 when perk `p`, due every `turns` turns at *next, is due now. Counted
+ * on gtime, so a time warp forward gives one point, not one per skipped
+ * turn. */
+static int due(int p, long *next, int turns)
 {
-  if (!wild_perk(PERK_TROLL)) return;
-  if (troll_next > gtime + PERK_TROLL_TURNS) troll_next = 0;   /* clock went back */
-  if (gtime < troll_next) return;
-  troll_next = gtime + PERK_TROLL_TURNS;
-  if (c[HP] >= c[HPMAX]) return;
-  raisehp(1);
-  UpdateStatus();
+  if (!wild_perk(p)) return 0;
+  if (*next > gtime + turns) *next = 0;   /* clock went back */
+  if (gtime < *next) return 0;
+  *next = gtime + turns;
+  return 1;
+}
+
+/* Troll Blood and Mana Spring: 1 HP / 1 spell point back on a schedule, on
+ * top of the game's own regeneration. */
+static void trickle(void)
+{
+  if (due(PERK_TROLL, &troll_next, PERK_TROLL_TURNS) && c[HP] < c[HPMAX])
+  {
+    raisehp(1);
+    UpdateStatus();
+  }
+  if (due(PERK_SPRING, &spring_next, PERK_SPRING_TURNS) && c[SPELLS] < c[SPELLMAX])
+  {
+    raisespells(1);
+    UpdateStatus();
+  }
 }
 
 /* What taking perk `p` does at once (the rest works through the helpers). */
@@ -298,8 +314,8 @@ static int offer(void)
 
 /* ---- hooks ---- */
 
-void wild_perks_init(void) { defer_until = 0; troll_next = 0; }
-void wild_perks_new_character(void) { defer_until = 0; troll_next = 0; }
+void wild_perks_init(void) { defer_until = 0; troll_next = spring_next = 0; }
+void wild_perks_new_character(void) { defer_until = 0; troll_next = spring_next = 0; }
 
 void wild_perks_turn(void)
 {
@@ -309,7 +325,7 @@ void wild_perks_turn(void)
     if (!offer()) break;
   magnet();
   owl();
-  troll();
+  trickle();
 }
 
 /* Cartographer: arriving on a dungeon or volcano level marks its ways up and

@@ -31,6 +31,7 @@ tools/host/wishing_coins.sh         # regression: a purse of wishing coins from 
 tools/host/roomba_trap.sh           # regression: a roomba that falls into a pit leaves what it ate behind
 tools/host/gear.sh                  # regression: the player's tile and overlays follow the armour, weapon and shield in use
 tools/host/troll_blood.sh           # regression: the Troll Blood perk gives back 1 HP every 10 turns, and only with perks on
+tools/host/mana_spring.sh           # regression: the Mana Spring perk gives back 1 spell point every 15 turns, and only with perks on
 tools/host/tax_audit.sh             # regression: the tax auditor garnishes no more than the tax bill
 tools/host/glitched_vending.sh      # regression: during a glitch each vending machine vends once for free, and remembers it across a save
 tools/host/stuck_snack.sh           # regression: a snagged vending snack comes loose with a kick or the next purchase, and survives a save
