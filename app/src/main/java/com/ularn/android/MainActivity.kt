@@ -686,6 +686,7 @@ class MainActivity : Activity(), ControlsOverlay.Listener {
             "Edit controls" to { startEditing() },
             "Settings" to { showSettings() },
             "Game help (?)" to { session.send(byteArrayOf('?'.code.toByte())) },
+            "Message log" to { showMessageLog() },
             "Save game & quit" to { quitAfterExit = true; session.send(byteArrayOf('S'.code.toByte())) },
             "Leave (resume from checkpoint later)" to {
                 AlertDialog.Builder(this)
@@ -702,6 +703,19 @@ class MainActivity : Activity(), ControlsOverlay.Listener {
         AlertDialog.Builder(this).setItems(items.map { it.first }.toTypedArray()) { _, which ->
             items[which].second()
         }.show()
+    }
+
+    /** The game's recent messages, newest at the bottom, for anything that scrolled off. */
+    private fun showMessageLog() {
+        val lines = announcer.history
+        val text = TextView(this).apply {
+            text = if (lines.isEmpty()) "No messages yet this game." else lines.joinToString("\n")
+            setTextIsSelectable(true)
+            setPadding(dp(20), dp(8), dp(20), dp(8))
+        }
+        val scroll = ScrollView(this).apply { addView(text) }
+        scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
+        AlertDialog.Builder(this).setTitle("Message log").setView(scroll).setPositiveButton("OK", null).show()
     }
 
     // ----------------------------------------------------------- settings

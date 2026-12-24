@@ -60,7 +60,9 @@ Requires Android 7.0+ (API 24). Builds for arm64-v8a, armeabi-v7a and x86_64.
 - **Start screen:** New game / Continue saved game / Resume from checkpoint,
   scoreboard, settings and the control editor.
 - **Back button** opens the in-game menu (keyboard, edit controls, settings,
-  help, save & quit).
+  help, message log, save & quit).
+- **Message log** (menu): the game's last 300 messages this session, newest
+  at the bottom, so you can read anything that scrolled off the message area.
 - **HUD:** HP bar, level and title, gold, stats and active effects above the
   map; the game's messages below it, reflowed to a readable size.
 - **Map:** the view follows your character; pinch to zoom.
