@@ -37,6 +37,7 @@ tools/host/glitched_vending.sh      # regression: during a glitch each vending m
 tools/host/stuck_snack.sh           # regression: a snagged vending snack comes loose with a kick or the next purchase, and survives a save
 tools/host/full_moon.sh            # regression: every 8th night is a full moon, and a pack hunts you at its midnight in town
 tools/host/hasted_turns.sh          # regression: "every N turns" Wild effects (pet healing, marching lemmings, the null pointer) happen once per game turn while hasted
+tools/host/pet_haste.sh             # regression: a pet bites (and is bitten) once per game turn while hasted
 tools/host/time_stop.sh             # regression: the Wild countdowns (egg, glitch, LarnCoin price) stand still while time is stopped
 tools/host/storm_time_stop.sh       # regression: storm lightning, lemming migrations and shooting stars roll once per game turn (none in stopped time)
 tools/host/coin_haste.sh            # regression: the LarnCoin market and the tax auditor roll once per game turn, also while hasted
