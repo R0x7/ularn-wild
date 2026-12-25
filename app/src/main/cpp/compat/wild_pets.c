@@ -550,10 +550,13 @@ static void pet_turn(void)
 
   if (!pet_verify()) return;
 
-  busy = pet_attack() || pet_hunt();
+  /* Fights only on a game turn (wild_tick), like the monsters it fights:
+   * not twice per turn while the player is hasted, not in stopped time.
+   * Following the player still happens on every action. */
+  busy = wild_tick && (pet_attack() || pet_hunt());
   if (!busy) pet_follow();
   if (!pet_verify()) return;   /* hitm() may have done anything */
-  pet_defend();
+  if (wild_tick) pet_defend();
   if (!pet_here()) return;
 
   if (wild_tick && (gtime % PET_REGEN_TURNS) == 0 && c[WILD_PET_HP] < pet_maxhp(m))
