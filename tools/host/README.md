@@ -14,6 +14,7 @@ tools/host/treasure_map.sh          # regression: bottles hold treasure maps bel
 tools/host/annihilation.sh          # regression: a scroll of annihilation's victims count as kills
 tools/host/pet_growth.sh            # regression: a pet grows after 5 kills of its own, and a save keeps that
 tools/host/pet_fetch.sh             # regression: a pet at your side now and then brings you gold, and only with pets on
+tools/host/pet_sniff.sh             # regression: a pet at your side sniffs out hidden traps near it, never the one you stand on
 tools/host/pet_panel.sh             # regression: the pet status the side panel shows, with you and left behind
 tools/host/bounty_panel.sh          # regression: the bounty poster the side panel shows, posted, claimed and paid
 tools/host/airdrop.sh               # regression: a LarnCoin holder now and then gets an airdrop of 10% more coins, and only a holder
