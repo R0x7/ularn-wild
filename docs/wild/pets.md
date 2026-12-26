@@ -17,6 +17,13 @@ A mysterious egg that hatches into a loyal little monster, if you carry it long 
   brings you 12 gold pieces it found. Good jackal!"). Deeper levels and a
   more grown pet mean more gold: up to 10 plus 10 per dungeon level (10 in
   town), times 1 for a baby up to 4 for a fearsome one.
+* **Sniffing out traps:** a pet at your side keeps its nose to the ground.
+  A hidden arrow trap, dart trap, trap door or teleport trap within two
+  squares of it may be smelt out (about one turn in four while it is in
+  reach): "Your jackal sniffs at the floor and growls: a dart trap!" The trap
+  becomes a visible one, marked on your map, so you can walk around it. A
+  pet that is fighting doesn't sniff, and it never sniffs out the square you
+  are standing on (a found trap always goes off).
 * **Growing up:** a pet grows by fighting. After 5 kills of its own the baby
   is a *young* one, after 15 a *grown* one and after 30 a *fearsome* one. Each
   step gives it 8 more hit points (at once) and a harder bite. Only monsters

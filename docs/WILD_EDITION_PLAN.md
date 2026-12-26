@@ -681,6 +681,13 @@ follows you and fights for you. Then you have to keep it alive.
   turns.
 * Eating a fish while the pet is adjacent feeds it (+10 HP) — if the fish
   item exists after merge; otherwise skip.
+* *(Added later:)* a pet within one square of the player, with nothing to
+  fight, sniffs out hidden traps (`OTRAPARROWIV`, `OIVDARTRAP`,
+  `OIVTRAPDOOR`, `OIVTELETRAP`) within 2 squares of it, one turn in 4 on a
+  game turn: the trap becomes its visible form (as `object.c` does when one
+  goes off), `know[][]` is set and `US_EV_WILD_PET(6, species, trap)` is
+  emitted. Never the player's own square: `lookforobject()` runs after
+  `wild_turn()`, and a visible trap always goes off.
 
 **Files you own.** `compat/wild_pets.c`, tiles 378, 397–399,
 `docs/wild/pets.md`.

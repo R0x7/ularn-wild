@@ -55,6 +55,8 @@ extern UlarnShared *ularn_shared;
 #define PET_FISH_HP       10   /* a fish fed to the pet heals this much */
 #define PET_FETCH_TURNS  100   /* a pet at your side may fetch gold this often */
 #define PET_FETCH_ODDS     3   /* ... one time in this many */
+#define PET_SNIFF_RANGE    2   /* a pet at your side smells hidden traps this close to it */
+#define PET_SNIFF_ODDS     4   /* ... one turn in this many */
 #define PET_HIT_CHANCE    50   /* % chance an adjacent awake hostile bites it */
 #define PET_TRAVELLING    (-1) /* wild_extra[WX_PET_LEVEL] between two levels */
 
@@ -67,6 +69,7 @@ extern UlarnShared *ularn_shared;
 #define PEV_FOLLOW 3
 #define PEV_GROW   4           /* b = species, c = new stage */
 #define PEV_FETCH  5           /* b = species, c = gold */
+#define PEV_SNIFF  6           /* b = species, c = the trap object it found */
 
 /* A pet grows up by fighting: each stage reached adds PET_GROW_HP to its
  * maximum hit points and PET_GROW_BITE to its bite. */
@@ -522,6 +525,42 @@ static void pet_fetch(void)
   UpdateStatus();
 }
 
+/* The trap a hidden one turns into once it is found (object.c does the
+ * same when one goes off); 0 for anything that is not a hidden trap. */
+static int found_trap(int obj)
+{
+  switch (obj)
+  {
+    case OTRAPARROWIV: return OTRAPARROW;
+    case OIVDARTRAP:   return ODARTRAP;
+    case OIVTRAPDOOR:  return OTRAPDOOR;
+    case OIVTELETRAP:  return OTELEPORTER;
+    default:           return 0;
+  }
+}
+
+/* The pet smells out one hidden trap near it: it becomes a visible trap,
+ * marked on the map. Returns 1 if it found one. Not the one you stand on:
+ * lookforobject() runs after wild_turn(), and a found trap always goes off. */
+static int pet_sniff(void)
+{
+  int px = wild_extra[WX_PET_X], py = wild_extra[WX_PET_Y], x, y, t;
+  for (y = py - PET_SNIFF_RANGE; y <= py + PET_SNIFF_RANGE; y++)
+    for (x = px - PET_SNIFF_RANGE; x <= px + PET_SNIFF_RANGE; x++)
+    {
+      if (x < 0 || x >= MAXX || y < 0 || y >= MAXY) continue;
+      if (x == playerx && y == playery) continue;
+      if ((t = found_trap(item[x][y])) == 0) continue;
+      item[x][y] = (char) t;
+      know[x][y] = (char) t;
+      show1cell(x, y);
+      Printf("\nYour %s sniffs at the floor and growls: %s!", pet_name(), objectname[t]);
+      wild_event(US_EV_WILD_PET, PEV_SNIFF, pet_species(), t);
+      return 1;
+    }
+  return 0;
+}
+
 static void pet_turn(void)
 {
   int busy;
@@ -569,6 +608,10 @@ static void pet_turn(void)
   if (!busy && wild_tick && (gtime % PET_FETCH_TURNS) == 0 && rnd(PET_FETCH_ODDS) == 1 &&
       dist(wild_extra[WX_PET_X], wild_extra[WX_PET_Y], playerx, playery) <= 1)
     pet_fetch();
+  /* ... and keeps its nose to the ground */
+  else if (!busy && wild_tick && rnd(PET_SNIFF_ODDS) == 1 &&
+           dist(wild_extra[WX_PET_X], wild_extra[WX_PET_Y], playerx, playery) <= 1)
+    (void) pet_sniff();
 }
 
 /* ---- hooks ---- */
