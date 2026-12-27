@@ -48,6 +48,8 @@ class GameView(context: Context) : View(context) {
     /** Tap when no game is running. */
     var onIdleTap: (() -> Unit)? = null
     var onToggleKeyboard: (() -> Unit)? = null
+    /** Long-press on the message area (opens the message log). */
+    var onMessagesLongPress: (() -> Unit)? = null
     var onZoomChanged: ((tileDp: Float) -> Unit)? = null
 
     var running = false
@@ -167,6 +169,7 @@ class GameView(context: Context) : View(context) {
 
     private val content = RectF()
     private val mapRect = RectF()
+    private val msgRect = RectF()
     private var tilePx = 0f
     private var camX = 0f
     private var camY = 0f
@@ -534,6 +537,7 @@ class GameView(context: Context) : View(context) {
         canvas.drawRoundRect(area.left + dp(4f), msgTop, area.right - dp(4f), area.bottom - pad + dp(2f), dp(8f), dp(8f), fill)
         hcOutline(canvas, area.left + dp(4f), msgTop, area.right - dp(4f), area.bottom - pad + dp(2f), dp(8f))
         drawMessages(canvas, s, x0, msgTop + msgPad, w, msgLineH, msgLines)
+        msgRect.set(area.left, msgTop, area.right, area.bottom)
 
         // --- map between HUD and messages
         mapRect.set(area.left, y, area.right, msgTop - dp(6f))
@@ -997,6 +1001,9 @@ class GameView(context: Context) : View(context) {
         override fun onLongPress(e: MotionEvent) {
             if (pinching) return
             val s = state ?: return
+            if (running && s.displayMode == GameState.DISPLAY_MAP && msgRect.contains(e.x, e.y)) {
+                onMessagesLongPress?.invoke(); return
+            }
             if (!running || !tapToMove || s.displayMode != GameState.DISPLAY_MAP || !mapRect.contains(e.x, e.y)) return
             if (s.inputMode != GameState.INPUT_COMMAND) return
             directionTo(s, e.x, e.y)?.let { send(byteArrayOf(it.uppercaseChar().code.toByte())) }   // run
