@@ -541,10 +541,13 @@ static int found_trap(int obj)
 
 /* The pet smells out one hidden trap near it: it becomes a visible trap,
  * marked on the map. Returns 1 if it found one. Not the one you stand on:
- * lookforobject() runs after wild_turn(), and a found trap always goes off. */
+ * lookforobject() runs after wild_turn(), and a found trap always goes off.
+ * Not while you are blind: you can't see where it points, and a found trap
+ * you don't know about would only go off more often. */
 static int pet_sniff(void)
 {
   int px = wild_extra[WX_PET_X], py = wild_extra[WX_PET_Y], x, y, t;
+  if (c[BLINDCOUNT]) return 0;
   for (y = py - PET_SNIFF_RANGE; y <= py + PET_SNIFF_RANGE; y++)
     for (x = px - PET_SNIFF_RANGE; x <= px + PET_SNIFF_RANGE; x++)
     {

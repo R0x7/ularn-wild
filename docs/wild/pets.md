@@ -23,7 +23,8 @@ A mysterious egg that hatches into a loyal little monster, if you carry it long 
   reach): "Your jackal sniffs at the floor and growls: a dart trap!" The trap
   becomes a visible one, marked on your map, so you can walk around it. A
   pet that is fighting doesn't sniff, and it never sniffs out the square you
-  are standing on (a found trap always goes off).
+  are standing on (a found trap always goes off). While you are blind it
+  can't show you where, so it doesn't sniff.
 * **Growing up:** a pet grows by fighting. After 5 kills of its own the baby
   is a *young* one, after 15 a *grown* one and after 30 a *fearsome* one. Each
   step gives it 8 more hit points (at once) and a harder bite. Only monsters
