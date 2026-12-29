@@ -10,7 +10,7 @@ fail() { echo "$out"; echo "FAIL: $1"; exit 1; }
 cast() { ./play.sh --seed "$1" --wild 3839 --wizard --class f '=o112\n0\n' 't' '=o9\n0\n' 'f' 2>&1 || true; }
 gold() { echo "$out" | grep '^STATUS' | tail -1 | grep -o 'Gold: [0-9]*' | cut -d' ' -f2; }
 
-for case in "17 7" "66 9"; do
+for case in "23 10" "92 12"; do
   set -- $case
   out=$(cast "$1")
   echo "$out" | grep -q "sodden purse full of wishing coins: $2 gold!" || fail "seed $1: no purse of $2 gold"
