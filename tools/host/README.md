@@ -29,6 +29,7 @@ tools/host/used_up_wield.sh         # regression: a wielded item that is eaten o
 tools/host/worn_hat_wield.sh        # regression: the hat on your head can't be wielded as well
 tools/host/golden_fish.sh           # regression: a golden fish is let go for +1 to one ability, nothing carried
 tools/host/wishing_coins.sh         # regression: a purse of wishing coins from a fountain goes straight into your gold
+tools/host/scroll_case.sh           # regression: a sealed scroll case from a fountain lands a scroll in the pack
 tools/host/roomba_trap.sh           # regression: a roomba that falls into a pit leaves what it ate behind
 tools/host/gear.sh                  # regression: the player's tile and overlays follow the armour, weapon and shield in use
 tools/host/troll_blood.sh           # regression: the Troll Blood perk gives back 1 HP every 10 turns, and only with perks on

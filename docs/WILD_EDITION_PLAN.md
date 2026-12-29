@@ -598,7 +598,9 @@ tile-substitution math stays in range.
   **golden fish**, weight 2 (about 2%), is let go for +1 to a random ability
   (`golden_fish()`; nothing is carried, so nothing new is saved). *(Added
   later:)* a **purse of wishing coins**, weight 4, puts `5*level + rnd(10*level
-  + 15)` gold straight into `c[GOLD]` (`wishing_coins()`). Fountain has 15%
+  + 15)` gold straight into `c[GOLD]` (`wishing_coins()`). *(Added later:)* a
+  sealed **scroll case**, weight 3 (+ half the skill bonus, like the potion),
+  lands `OSCROLL` of `newscroll()`. Fountain has 15%
   chance per catch of drying up (`ODEADFOUNTAIN`).
 * `OFISH`: eaten (same path as the Vending agent's foods — coordinate via
   `wild_eat(obj)`; if the Vending agent's hook isn't there yet, implement

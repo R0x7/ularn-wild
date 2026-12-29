@@ -9,7 +9,7 @@
  *     (f)ish (dungeon_obj.c: ofountain() -> wild_fishing_fish()).
  *   - Fishing takes 1-5 turns, monsters keep moving, and a hit makes you drop
  *     the line. The catch: a fish, nothing, an old boot, a message in a
- *     bottle, a ring, a potion, a purse of wishing coins (gold, more of it
+ *     bottle, a ring, a potion, a sealed scroll case, a purse of wishing coins (gold, more of it
  *     deeper down), the fountain kraken or, rarely, a golden fish that is
  *     let go for +1 to a random ability. c[WILD_FISH_XP] counts
  *     catches and shifts the odds away from boots and empty hooks.
@@ -39,6 +39,7 @@
 #include "monster.h"
 #include "itm.h"
 #include "potion.h"
+#include "scroll.h"
 #include "fortune.h"
 #include "../shared_state.h"
 #include "wild.h"
@@ -58,7 +59,8 @@
 enum
 {
   CATCH_NOTHING, CATCH_FISH, CATCH_BOOT, CATCH_BOTTLE, CATCH_RING,
-  CATCH_POTION, CATCH_KRAKEN, CATCH_GOLDEN, CATCH_COINS, CATCH_KINDS
+  CATCH_POTION, CATCH_KRAKEN, CATCH_GOLDEN, CATCH_COINS, CATCH_SCROLL,
+  CATCH_KINDS
 };
 
 /* Rings a fountain can cough up (ORING is ring mail, not a ring). */
@@ -86,9 +88,10 @@ static int dist(int x1, int y1, int x2, int y2)
 
 /* ---- the catch ---- */
 
-/* Base odds (out of 106): fish 45, nothing 20, boot 15, bottle 8, ring 5,
- * potion 4, coins 4, kraken 3, golden fish 2. Every 3 catches moves a point from the empty hook
- * (and half a point from the boot) to the bottle, ring and potion, up to 10. */
+/* Base odds (out of 109): fish 45, nothing 20, boot 15, bottle 8, ring 5,
+ * potion 4, coins 4, scroll case 3, kraken 3, golden fish 2. Every 3 catches
+ * moves a point from the empty hook (and half a point from the boot) to the
+ * bottle, ring, potion and scroll case, up to 10. */
 static int pick_catch(void)
 {
   int w[CATCH_KINDS];
@@ -105,6 +108,7 @@ static int pick_catch(void)
   w[CATCH_KRAKEN]  = 3;
   w[CATCH_GOLDEN]  = 2;
   w[CATCH_COINS]   = 4;
+  w[CATCH_SCROLL]  = 3 + s / 2;
   for (i = 0; i < CATCH_KINDS; i++) total += w[i];
 
   r = rnd(total);   /* 1..total */
@@ -366,6 +370,10 @@ void wild_fishing_fish(void)
     case CATCH_POTION:
       Print("\nYou fish out a potion. Someone threw this in.");
       land(OPOTION, newpotion());
+      break;
+    case CATCH_SCROLL:
+      Print("\nYou hook a sealed scroll case. The scroll inside is still dry!");
+      land(OSCROLL, newscroll());
       break;
     case CATCH_GOLDEN:
       golden_fish();
