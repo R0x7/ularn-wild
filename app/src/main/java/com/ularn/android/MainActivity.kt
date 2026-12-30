@@ -716,7 +716,13 @@ class MainActivity : Activity(), ControlsOverlay.Listener {
         }
         val scroll = ScrollView(this).apply { addView(text) }
         scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
-        AlertDialog.Builder(this).setTitle("Message log").setView(scroll).setPositiveButton("OK", null).show()
+        val dialog = AlertDialog.Builder(this).setTitle("Message log").setView(scroll).setPositiveButton("OK", null)
+        if (lines.isNotEmpty()) dialog.setNeutralButton("Copy all") { _, _ ->
+            clipboard.setPrimaryClip(ClipData.newPlainText("Ularn messages", lines.joinToString("\n")))
+            // Android 13+ shows its own "copied" confirmation.
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) toast("Messages copied")
+        }
+        dialog.show()
     }
 
     // ----------------------------------------------------------- settings
