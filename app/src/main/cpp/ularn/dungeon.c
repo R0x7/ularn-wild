@@ -1536,7 +1536,7 @@ void createitem(int x, int y, int it, int arg)
         return;
       }
     }
-    else
+    else if (checkxy(ox, oy))   /* gold dropped at the map's edge: no square off it */
     {
       /* arg contains the number of GP to drop */
       switch (item[ox][oy])

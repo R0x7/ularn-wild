@@ -43,7 +43,8 @@ tools/host/pet_haste.sh             # regression: a pet bites (and is bitten) on
 tools/host/time_stop.sh             # regression: the Wild countdowns (egg, glitch, LarnCoin price) stand still while time is stopped
 tools/host/storm_time_stop.sh       # regression: storm lightning, lemming migrations and shooting stars roll once per game turn (none in stopped time)
 tools/host/coin_haste.sh            # regression: the LarnCoin market and the tax auditor roll once per game turn, also while hasted
-tools/host/sanitize.sh              # regression: smoke.sh and wild_monsters.sh run clean under ASan and UBSan (no pack reads outside iven[])
+tools/host/edge_gold.sh             # regression: gold dropped at the map's edge (the town's top row) stays on the map
+tools/host/sanitize.sh              # regression: smoke.sh, wild_monsters.sh and edge_gold.sh run clean under ASan and UBSan (no pack reads outside iven[])
 ```
 
 `play.sh --help` lists the options. The essentials:
