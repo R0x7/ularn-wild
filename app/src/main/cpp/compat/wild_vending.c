@@ -6,7 +6,8 @@
  *
  *   - Vending machines (OVENDING) on ~40% of levels 1-10 and V1-V3, plus one
  *     next to the DnD store on the home level. Buy junk food for 50 gold, or
- *     kick the machine and hope it doesn't fall on you.
+ *     kick the machine and hope it doesn't fall on you, or check its coin
+ *     return (once per machine) for change someone left behind.
  *   - Junk food (OFIZZ, OPIZZA, OENERGYDRINK) is eaten with 'e' or when found.
  *   - The rubber duck (ORUBBERDUCK) is "read" with 'r' (or rubbed when found):
  *     it identifies every potion and scroll in the pack, 3 times per game
@@ -51,6 +52,8 @@
 #define VEND_STUCK   2    /* a bought snack hangs on the coil */
 #define STUCK_CHANCE 10   /* % of purchases that snag */
 #define VEND_GLITCHED 4   /* gave away its one glitched freebie */
+#define VEND_COINS   8    /* its coin return has been checked */
+#define COINS_CHANCE 40   /* % of coin returns with change left in them */
 
 /* While reality is glitched (wild_glitch.c), each machine's price display
  * reads NaN for one purchase: it vends for free, then reboots for good. */
@@ -275,18 +278,42 @@ static void vend_kick(void)
   UpdateStatus();
 }
 
+/* Once per machine: someone may have left their change behind. */
+static void vend_coin_return(void)
+{
+  long gold;
+
+  Print("check the coin return.");
+  if (iarg[playerx][playery] & VEND_COINS)
+  {
+    Print("\nYou already emptied it. Still empty.");
+    return;
+  }
+  iarg[playerx][playery] |= VEND_COINS;
+  if (rnd(100) > COINS_CHANCE)
+  {
+    Print("\nNothing but lint.");
+    return;
+  }
+  gold = 5 + rnd(20);   /* 6..25 */
+  Printf("\nSomeone forgot their change: %d gold!", gold);
+  c[GOLD] += gold;
+  UpdateStatus();
+}
+
 static void vending_machine(void)
 {
   int i;
   Print("\n\nThere is a humming vending machine here.");
   i = get_prompt_input(vend_glitched()
-                       ? "\nThe machine hums. (b)uy for NaN gold, (k)ick it, or (i)gnore? "
-                       : "\nThe machine hums. (b)uy for 50 gold, (k)ick it, or (i)gnore? ",
-                       "bki\033", 1);
+                       ? "\nThe machine hums. (b)uy for NaN gold, (k)ick it, (c)heck the coin return, or (i)gnore? "
+                       : "\nThe machine hums. (b)uy for 50 gold, (k)ick it, (c)heck the coin return, or (i)gnore? ",
+                       "bkci\033", 1);
   switch (i)
   {
     case 'b': vend_buy(); break;
     case 'k': vend_kick(); break;
+    case 'c': vend_coin_return(); break;
     default:  Print("ignore."); break;
   }
 }

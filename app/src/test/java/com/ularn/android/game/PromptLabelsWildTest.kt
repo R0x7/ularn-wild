@@ -26,10 +26,11 @@ class PromptLabelsWildTest {
     }
 
     @Test fun machines() {
-        assertEquals(mapOf('b' to "Buy for 50 gold", 'k' to "Kick", 'i' to "Ignore"),
-            PromptLabels.parseMessages(screen("The machine hums. (b)uy for 50 gold, (k)ick it, or (i)gnore?"), "bki$esc", 80))
-        assertEquals(mapOf('b' to "Buy for NaN gold", 'k' to "Kick", 'i' to "Ignore"),
-            PromptLabels.parseMessages(screen("The machine hums. (b)uy for NaN gold, (k)ick it, or (i)gnore?"), "bki$esc", 80))
+        for (price in listOf("50", "NaN"))
+            assertEquals(mapOf('b' to "Buy for $price gold", 'k' to "Kick", 'c' to "Check the coin return", 'i' to "Ignore"),
+                PromptLabels.parseMessages(screen("There is a humming vending machine here.",  // wraps at 80 columns
+                    *"The machine hums. (b)uy for $price gold, (k)ick it, (c)heck the coin return, or (i)gnore?".chunked(80).toTypedArray()),
+                    "bkci$esc", 80))
         assertEquals(mapOf('b' to "Buy", 's' to "Sell", 'i' to "Ignore"),
             PromptLabels.parseMessages(screen("The ATM blinks (5% fee). (b)uy, (s)ell, or (i)gnore?"), "bsi$esc", 80))
         assertEquals(mapOf('h' to "Hat", 'a' to "Armor"),

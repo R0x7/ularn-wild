@@ -392,6 +392,9 @@ got loose and it is eating the loot.
   * *(Added later:)* while the Glitch Realm is on (`c[WILD_GLITCH] > 0`) a
     machine's price reads NaN: one free purchase per machine, then the
     `VEND_GLITCHED` bit in its `iarg` makes it charge 50 again for good.
+  * *(Added later:)* a **(c)heck the coin return** choice, once per machine
+    (`VEND_COINS` bit in its `iarg`): 40% hold `5 + rnd(20)` gold of
+    forgotten change, the rest "Nothing but lint."
   * A wall-mounted machine on the **home level** near the DND store would be
     a nice touch (place in `wild_make_level(0)`).
 * Food items are used by **eating** (`ACTION_EAT_COOKIE`, key `e`) — extend
