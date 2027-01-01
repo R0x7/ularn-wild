@@ -7,6 +7,10 @@ Step on it (or press the **Vending** context button) to **buy** junk food for
 wobble ominously. Kick a wobbling machine again and it falls on you (10–25
 damage, "crushed by a vending machine").
 
+You can also **check the coin return**, once per machine: about two in five
+hold 6–25 gold of change someone forgot; the rest hold lint. An emptied coin
+return stays empty if you leave and come back.
+
 About one purchase in ten snags on the coil and hangs there, just out of
 reach. Kick the machine and it shakes loose (that kick never wobbles or
 topples it), or buy again: the new snack knocks the stuck one down with it,
