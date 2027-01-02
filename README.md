@@ -64,7 +64,8 @@ Requires Android 7.0+ (API 24). Builds for arm64-v8a, armeabi-v7a and x86_64.
 - **Message log** (menu, or long-press the message area): the game's last
   300 messages this session, newest at the bottom, so you can read anything
   that scrolled off the message area. "Copy all" puts them on the
-  clipboard, to paste into a note or a bug report.
+  clipboard, to paste into a note or a bug report. The log's text follows
+  Settings → game text size.
 - **HUD:** HP bar, level and title, gold, stats and active effects above the
   map; the game's messages below it, reflowed to a readable size.
 - **Map:** the view follows your character; pinch to zoom.
