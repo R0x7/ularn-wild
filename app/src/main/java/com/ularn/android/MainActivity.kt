@@ -11,6 +11,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
@@ -712,6 +713,8 @@ class MainActivity : Activity(), ControlsOverlay.Listener {
         val text = TextView(this).apply {
             text = if (lines.isEmpty()) "No messages yet this game." else lines.joinToString("\n")
             setTextIsSelectable(true)
+            // Follow Settings -> game text size, like the HUD and text pages (the scale already includes the system font size).
+            setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15f * a11yPrefs.effectiveScale(resources.configuration))
             setPadding(dp(20), dp(8), dp(20), dp(8))
         }
         val scroll = ScrollView(this).apply { addView(text) }
